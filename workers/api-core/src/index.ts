@@ -14,7 +14,7 @@ import {
 } from './handlers/hq';
 import { handleCreateOrder } from './handlers/orders';
 import { handleTelegramWebhook } from './handlers/telegram-webhook';
-import { errorJson, methodNotAllowed, preflightResponse } from './http';
+import { errorJson, json, methodNotAllowed, preflightResponse } from './http';
 import { runWatchdogRadar } from './watchdog';
 
 const DECIDE_PATH = /^\/api\/hq\/approvals\/([^/]+)\/decide$/;
@@ -37,6 +37,21 @@ async function handleRequest(request: Request, env: Env): Promise<Response> {
   if (path.length > 1 && path.endsWith('/')) path = path.slice(0, -1);
 
   try {
+    if (path === '/') {
+      if (method !== 'GET') return methodNotAllowed(['GET']);
+      return json({
+        service: 'hitl-ai-commerce-core',
+        status: 'ok',
+        message: 'API is running. Use one of the routes below.',
+        routes: {
+          health: 'GET /api/health',
+          deals: 'GET /api/deals',
+          orders: 'POST /api/orders',
+          admin: 'GET /api/hq/approvals (needs X-Admin-Secret header)',
+        },
+      });
+    }
+
     if (path === '/api/health') {
       if (method !== 'GET') return methodNotAllowed(['GET']);
       return await handleHealth(env);

@@ -6,6 +6,7 @@ Cloudflare Worker backend for hitl-ai-commerce-core.
 
 | Method | Path | Auth | Job |
 | --- | --- | --- | --- |
+| GET | `/` | Public | API info JSON with the main routes. |
 | GET | `/api/health` | Public | Overall status and per-agent health from `agents_health`. |
 | GET | `/api/deals` | Public | Published deals (`is_published = 1`). Optional `?category=`. |
 | POST | `/api/orders` | Public | Validates an order inquiry, inserts into `orders_leads`, creates a `PENDING` `QUOTE` item in `approval_queue`, sends a Telegram approval card. |
