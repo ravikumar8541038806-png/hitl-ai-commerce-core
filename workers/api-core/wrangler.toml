@@ -1,13 +1,13 @@
-# Cloudflare Worker config for hitl-api-core.
-name = "hitl-api-core"
+# Cloudflare Worker config for hitl-ai-commerce-core.
+name = "hitl-ai-commerce-core"
 main = "src/index.ts"
 compatibility_date = "2026-12-01"
 
-# D1 binding. Replace database_id with your real ID (see docs/SETUP_GUIDE.md).
+# D1 binding for the hitl-commerce database.
 [[d1_databases]]
 binding = "DB"
 database_name = "hitl-commerce"
-database_id = "00000000-0000-0000-0000-000000000000"
+database_id = "3fee50b4-689d-4c80-99e0-492f81cfcd82"
 
 # Optional: public/legal JSON price feed for 04_deal_arbitrage.
 # When empty or not set, the agent uses the bundled sample-feed.json.
