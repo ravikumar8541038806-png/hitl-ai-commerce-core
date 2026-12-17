@@ -1,0 +1,26 @@
+{
+  "name": "hitl-ai-commerce-core",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Dual-layer, legal-first, Human-in-the-Loop digital business portal on Cloudflare.",
+  "type": "module",
+  "workspaces": [
+    "apps/*",
+    "workers/*",
+    "core"
+  ],
+  "scripts": {
+    "typecheck": "tsc -p core/tsconfig.json && tsc -p workers/api-core/tsconfig.json && tsc -p agents/tsconfig.json",
+    "test:dry-run": "tsx scripts/dry-run.ts"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^5.20261216.1",
+    "@types/node": "^26.6.12",
+    "tsx": "^4.23.16",
+    "typescript": "^7.0.2",
+    "wrangler": "^4.175.0"
+  }
+}

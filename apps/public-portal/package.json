@@ -1,0 +1,13 @@
+{
+  "name": "@hitl/public-portal",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "build": "node scripts/build.mjs && tailwindcss -i ./src/styles.css -o ./dist/styles.css --minify",
+    "preview": "node scripts/serve.mjs"
+  },
+  "devDependencies": {
+    "@tailwindcss/cli": "^4.3.5",
+    "tailwindcss": "^4.3.5"
+  }
+}

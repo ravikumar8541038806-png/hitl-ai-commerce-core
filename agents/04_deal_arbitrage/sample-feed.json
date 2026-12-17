@@ -1,0 +1,71 @@
+{
+  "source": "Approved Partner Feed (sample data)",
+  "generated_at": "2026-12-17T00:00:00.000Z",
+  "currency": "USD",
+  "items": [
+    {
+      "product_name": "Noise-Cancelling Wireless Headphones",
+      "category": "Audio",
+      "cheapest_price": 149.99,
+      "avg_price": 199.99,
+      "affiliate_url": "https://example.com/deals/wireless-headphones",
+      "source_name": "Official Partner Store"
+    },
+    {
+      "product_name": "27-inch 4K USB-C Monitor",
+      "category": "Home Office",
+      "cheapest_price": 279,
+      "avg_price": 349,
+      "affiliate_url": "https://example.com/deals/4k-monitor",
+      "source_name": "Trusted Electronics Retailer"
+    },
+    {
+      "product_name": "Robot Vacuum with Self-Empty Dock",
+      "category": "Smart Home",
+      "cheapest_price": 319.99,
+      "avg_price": 429.99,
+      "affiliate_url": "https://example.com/deals/robot-vacuum",
+      "source_name": "Partner Marketplace"
+    },
+    {
+      "product_name": "Electric Standing Desk (140 cm)",
+      "category": "Workspace",
+      "cheapest_price": 239,
+      "avg_price": 299,
+      "affiliate_url": "https://example.com/deals/standing-desk",
+      "source_name": "Official Store"
+    },
+    {
+      "product_name": "GPS Fitness Smartwatch",
+      "category": "Fitness",
+      "cheapest_price": 129.5,
+      "avg_price": 179.5,
+      "affiliate_url": "https://example.com/deals/fitness-smartwatch",
+      "source_name": "Authorized Reseller"
+    },
+    {
+      "product_name": "Ergonomic Mesh Office Chair",
+      "category": "Workspace",
+      "cheapest_price": 184,
+      "avg_price": 229,
+      "affiliate_url": "https://example.com/deals/office-chair",
+      "source_name": "Partner Store"
+    },
+    {
+      "product_name": "Portable Bluetooth Speaker",
+      "category": "Audio",
+      "cheapest_price": 59.99,
+      "avg_price": 64.99,
+      "affiliate_url": "https://example.com/deals/bluetooth-speaker",
+      "source_name": "Partner Store"
+    },
+    {
+      "product_name": "USB-C Docking Station",
+      "category": "Workspace",
+      "cheapest_price": 89.99,
+      "avg_price": 99.99,
+      "affiliate_url": "https://example.com/deals/docking-station",
+      "source_name": "Partner Store"
+    }
+  ]
+}

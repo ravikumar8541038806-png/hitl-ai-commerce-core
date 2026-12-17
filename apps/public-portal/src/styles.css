@@ -1,0 +1,19 @@
+@import "tailwindcss";
+
+@source "../index.html";
+@source "../legal.html";
+@source "../public/app.js";
+
+@theme {
+  --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+
+  [hidden] {
+    display: none !important;
+  }
+}

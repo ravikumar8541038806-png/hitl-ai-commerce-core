@@ -1,0 +1,315 @@
+<!doctype html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>ClearDeal Hub — Best Deals &amp; Custom Digital Solutions</title>
+  <meta name="description" content="Compare hand-checked deals against average prices and request custom digital services: B2B automation, design and content, and print-on-demand orders." />
+  <meta name="theme-color" content="#059669" />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <link rel="stylesheet" href="/styles.css" />
+  <script src="/config.js" defer></script>
+  <script src="/app.js" defer></script>
+</head>
+<body class="min-h-screen bg-white font-sans text-slate-800 antialiased">
+  <a href="#main" class="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-[60] focus:rounded-lg focus:bg-emerald-600 focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-white">Skip to content</a>
+
+  <!-- Header -->
+  <header class="sticky top-0 z-50 border-b border-slate-200/70 bg-white/85 backdrop-blur-md">
+    <div class="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3 sm:px-6 lg:px-8">
+      <a href="/" class="flex items-center gap-2.5" aria-label="ClearDeal Hub home">
+        <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-emerald-600 text-lg font-black text-white shadow-sm" aria-hidden="true">C</span>
+        <span class="leading-tight">
+          <span class="block text-base font-extrabold tracking-tight text-slate-900">ClearDeal Hub</span>
+          <span class="block text-[11px] font-medium uppercase tracking-widest text-emerald-700">Deals &amp; Digital Solutions</span>
+        </span>
+      </a>
+
+      <nav class="hidden items-center gap-7 text-sm font-medium text-slate-600 md:flex" aria-label="Main">
+        <a href="#deals" class="transition hover:text-emerald-700">Best Deals</a>
+        <a href="#services" class="transition hover:text-emerald-700">Services</a>
+        <a href="/legal.html" class="transition hover:text-emerald-700">Legal</a>
+        <a href="#services" class="rounded-xl bg-emerald-600 px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-emerald-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 focus-visible:ring-offset-2">Request a quote</a>
+      </nav>
+
+      <button id="menu-toggle" type="button" class="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-slate-200 text-slate-700 transition hover:bg-slate-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 md:hidden" aria-controls="mobile-menu" aria-expanded="false" aria-label="Toggle menu">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" class="h-5 w-5" aria-hidden="true">
+          <path d="M4 7h16M4 12h16M4 17h16" />
+        </svg>
+      </button>
+    </div>
+
+    <div id="mobile-menu" class="hidden border-t border-slate-200 bg-white px-4 pb-4 pt-2 md:hidden">
+      <nav class="flex flex-col gap-1 text-sm font-medium text-slate-700" aria-label="Mobile">
+        <a href="#deals" class="rounded-lg px-3 py-2 transition hover:bg-slate-50">Best Deals</a>
+        <a href="#services" class="rounded-lg px-3 py-2 transition hover:bg-slate-50">Services &amp; Custom Orders</a>
+        <a href="/legal.html" class="rounded-lg px-3 py-2 transition hover:bg-slate-50">Legal</a>
+        <a href="#services" class="mt-2 rounded-xl bg-emerald-600 px-4 py-2.5 text-center text-sm font-semibold text-white transition hover:bg-emerald-700">Request a quote</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <!-- Hero -->
+    <section class="relative overflow-hidden border-b border-slate-200 bg-linear-to-b from-emerald-50 via-white to-sky-50">
+      <div class="mx-auto grid max-w-6xl items-center gap-10 px-4 py-14 sm:px-6 lg:grid-cols-2 lg:gap-14 lg:px-8 lg:py-20">
+        <div>
+          <p class="inline-flex items-center gap-2 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-800">
+            <span class="h-1.5 w-1.5 rounded-full bg-emerald-500" aria-hidden="true"></span>
+            Price comparison &middot; Digital services &middot; Custom orders
+          </p>
+          <h1 class="mt-5 text-4xl font-extrabold leading-tight tracking-tight text-slate-900 sm:text-5xl">Best deals and custom digital solutions in one place.</h1>
+          <p class="mt-5 max-w-xl text-base leading-relaxed text-slate-600 sm:text-lg">Compare hand-checked deals against average market prices, or tell us what you need. We handle B2B automation, design and content, and print-on-demand orders with a clear, human-reviewed process.</p>
+          <div class="mt-8 flex flex-col gap-3 sm:flex-row">
+            <a href="#deals" class="inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-600 px-6 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-emerald-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 focus-visible:ring-offset-2">
+              Browse best deals <span aria-hidden="true">&rarr;</span>
+            </a>
+            <a href="#services" class="inline-flex items-center justify-center gap-2 rounded-xl border border-slate-300 bg-white px-6 py-3 text-sm font-semibold text-slate-800 shadow-sm transition hover:border-emerald-300 hover:text-emerald-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 focus-visible:ring-offset-2">
+              Request a service
+            </a>
+          </div>
+          <ul class="mt-8 grid gap-3 text-sm text-slate-600 sm:grid-cols-3">
+            <li class="flex items-start gap-2">
+              <span class="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-emerald-100 text-xs font-bold text-emerald-700" aria-hidden="true">&#10003;</span>
+              Cheap price shown next to the average
+            </li>
+            <li class="flex items-start gap-2">
+              <span class="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-emerald-100 text-xs font-bold text-emerald-700" aria-hidden="true">&#10003;</span>
+              Human review before every quote
+            </li>
+            <li class="flex items-start gap-2">
+              <span class="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-emerald-100 text-xs font-bold text-emerald-700" aria-hidden="true">&#10003;</span>
+              Clear legal and affiliate disclosures
+            </li>
+          </ul>
+        </div>
+
+        <div class="relative">
+          <div class="rounded-3xl border border-slate-200 bg-white/90 p-6 shadow-xl shadow-emerald-100/60 backdrop-blur-sm sm:p-8">
+            <p class="text-xs font-semibold uppercase tracking-widest text-emerald-700">What you can do here</p>
+            <ul class="mt-5 space-y-4">
+              <li class="flex items-start gap-3">
+                <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-emerald-50 text-lg" aria-hidden="true">&#127991;&#65039;</span>
+                <div>
+                  <p class="text-sm font-semibold text-slate-900">Find a better price</p>
+                  <p class="mt-0.5 text-sm leading-relaxed text-slate-600">See the cheapest price and the average price side by side, with the saving up front.</p>
+                </div>
+              </li>
+              <li class="flex items-start gap-3">
+                <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-sky-50 text-lg" aria-hidden="true">&#9881;&#65039;</span>
+                <div>
+                  <p class="text-sm font-semibold text-slate-900">B2B automation</p>
+                  <p class="mt-0.5 text-sm leading-relaxed text-slate-600">Ask for workflow automation, spreadsheet clean-up, or simple API integrations.</p>
+                </div>
+              </li>
+              <li class="flex items-start gap-3">
+                <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-amber-50 text-lg" aria-hidden="true">&#127912;</span>
+                <div>
+                  <p class="text-sm font-semibold text-slate-900">Design &amp; content</p>
+                  <p class="mt-0.5 text-sm leading-relaxed text-slate-600">Briefs for graphics, brand assets, and content drafts, prepared for your review.</p>
+                </div>
+              </li>
+              <li class="flex items-start gap-3">
+                <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-violet-50 text-lg" aria-hidden="true">&#128230;</span>
+                <div>
+                  <p class="text-sm font-semibold text-slate-900">Print-on-demand &amp; custom orders</p>
+                  <p class="mt-0.5 text-sm leading-relaxed text-slate-600">Custom products, small batches, and fulfilment coordination.</p>
+                </div>
+              </li>
+            </ul>
+            <div class="mt-6 rounded-2xl bg-slate-900 p-4 text-sm text-slate-200">
+              <p class="font-semibold text-white">How orders work</p>
+              <p class="mt-1 leading-relaxed text-slate-300">You send a request. A human reviews it. You get a clear quote before any work or payment.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Best Deals -->
+    <section id="deals" class="scroll-mt-20 bg-slate-50 py-16 sm:py-20">
+      <div class="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+        <div class="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+          <div>
+            <p class="text-xs font-semibold uppercase tracking-widest text-emerald-700">Best deals &amp; price comparison</p>
+            <h2 class="mt-2 text-3xl font-extrabold tracking-tight text-slate-900 sm:text-4xl">Today&rsquo;s hand-checked deals</h2>
+            <p class="mt-3 max-w-2xl text-slate-600">Each card shows the cheapest price we found next to the average price, so you can see the saving at a glance. Prices are shown in USD.</p>
+          </div>
+          <a href="/legal.html#affiliate-disclosure" class="shrink-0 text-sm font-semibold text-emerald-700 underline-offset-4 hover:underline">Read our affiliate disclosure</a>
+        </div>
+
+        <div class="mt-6 rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm leading-relaxed text-amber-900" role="note">
+          <strong class="font-semibold">Affiliate disclosure:</strong> Some links on this page are affiliate links. If you buy through them, we may earn a commission at no extra cost to you. Prices and availability can change. Always check the price on the seller&rsquo;s page before you buy.
+        </div>
+
+        <p id="deals-note" class="mt-4 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm text-slate-600" role="status" hidden></p>
+
+        <div id="deals-grid" class="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-3" aria-live="polite">
+          <div class="h-96 animate-pulse rounded-2xl border border-slate-200 bg-white p-5" aria-hidden="true">
+            <div class="h-6 w-24 rounded-full bg-slate-100"></div>
+            <div class="mt-4 h-24 rounded-xl bg-slate-100"></div>
+            <div class="mt-4 h-5 w-3/4 rounded bg-slate-100"></div>
+            <div class="mt-2 h-4 w-1/3 rounded bg-slate-100"></div>
+            <div class="mt-8 h-9 w-full rounded-xl bg-slate-100"></div>
+          </div>
+          <div class="hidden h-96 animate-pulse rounded-2xl border border-slate-200 bg-white p-5 sm:block" aria-hidden="true">
+            <div class="h-6 w-24 rounded-full bg-slate-100"></div>
+            <div class="mt-4 h-24 rounded-xl bg-slate-100"></div>
+            <div class="mt-4 h-5 w-3/4 rounded bg-slate-100"></div>
+            <div class="mt-2 h-4 w-1/3 rounded bg-slate-100"></div>
+            <div class="mt-8 h-9 w-full rounded-xl bg-slate-100"></div>
+          </div>
+          <div class="hidden h-96 animate-pulse rounded-2xl border border-slate-200 bg-white p-5 lg:block" aria-hidden="true">
+            <div class="h-6 w-24 rounded-full bg-slate-100"></div>
+            <div class="mt-4 h-24 rounded-xl bg-slate-100"></div>
+            <div class="mt-4 h-5 w-3/4 rounded bg-slate-100"></div>
+            <div class="mt-2 h-4 w-1/3 rounded bg-slate-100"></div>
+            <div class="mt-8 h-9 w-full rounded-xl bg-slate-100"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Services & Custom Orders -->
+    <section id="services" class="scroll-mt-20 py-16 sm:py-20">
+      <div class="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+        <div class="max-w-2xl">
+          <p class="text-xs font-semibold uppercase tracking-widest text-emerald-700">Services &amp; custom orders</p>
+          <h2 class="mt-2 text-3xl font-extrabold tracking-tight text-slate-900 sm:text-4xl">Tell us what you need. We reply with a clear quote.</h2>
+          <p class="mt-3 text-slate-600">Send a short brief. A person reviews it and replies with scope, timing, and price. Nothing is charged through this form.</p>
+        </div>
+
+        <div class="mt-10 grid gap-8 lg:grid-cols-12">
+          <div class="space-y-4 lg:col-span-5">
+            <article class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+              <div class="flex items-center gap-3">
+                <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-sky-50 text-lg" aria-hidden="true">&#9881;&#65039;</span>
+                <h3 class="text-base font-bold text-slate-900">B2B Automation</h3>
+              </div>
+              <p class="mt-3 text-sm leading-relaxed text-slate-600">Workflow automation, spreadsheet and CRM clean-up, API integrations, and reporting helpers for small teams.</p>
+            </article>
+
+            <article class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+              <div class="flex items-center gap-3">
+                <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-amber-50 text-lg" aria-hidden="true">&#127912;</span>
+                <h3 class="text-base font-bold text-slate-900">Design &amp; Content</h3>
+              </div>
+              <p class="mt-3 text-sm leading-relaxed text-slate-600">Social graphics, brand assets, web copy, and content drafts. Everything is written fresh for you and sent for approval first.</p>
+            </article>
+
+            <article class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+              <div class="flex items-center gap-3">
+                <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-violet-50 text-lg" aria-hidden="true">&#128230;</span>
+                <h3 class="text-base font-bold text-slate-900">Print-on-Demand &amp; Custom Orders</h3>
+              </div>
+              <p class="mt-3 text-sm leading-relaxed text-slate-600">Custom products, small batches, packaging inserts, and fulfilment coordination through trusted print partners.</p>
+            </article>
+
+            <div class="rounded-2xl border border-emerald-200 bg-emerald-50 p-4 text-sm leading-relaxed text-emerald-900">
+              <p class="font-semibold">Human-in-the-loop by design.</p>
+              <p class="mt-1">Every request and every quote passes a manual review. You approve before anything moves forward.</p>
+            </div>
+          </div>
+
+          <div class="lg:col-span-7">
+            <div class="rounded-3xl border border-slate-200 bg-slate-50 p-6 sm:p-8">
+              <h3 class="text-xl font-bold text-slate-900">Request a service or custom order</h3>
+              <p class="mt-2 text-sm leading-relaxed text-slate-600">Fields marked * are required. This form sends an inquiry only. It does not create a charge.</p>
+
+              <div id="order-success" class="mt-5 rounded-2xl border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-900" role="status" tabindex="-1" hidden>
+                <p class="font-semibold">Request received</p>
+                <p id="order-success-message" class="mt-1 leading-relaxed"></p>
+                <p id="order-success-ref" class="mt-2 font-mono text-xs text-emerald-800"></p>
+              </div>
+
+              <div id="order-status" class="mt-5 rounded-2xl border border-red-200 bg-red-50 p-4 text-sm text-red-800" role="alert" hidden></div>
+
+              <form id="order-form" class="mt-6 space-y-5" novalidate>
+                <div class="grid gap-5 sm:grid-cols-2">
+                  <div>
+                    <label for="customer_name" class="block text-sm font-semibold text-slate-700">Your name *</label>
+                    <input id="customer_name" name="customer_name" type="text" autocomplete="name" maxlength="120" required placeholder="Jane Doe" class="mt-1.5 w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 shadow-xs placeholder:text-slate-400 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/30" />
+                  </div>
+                  <div>
+                    <label for="contact" class="block text-sm font-semibold text-slate-700">Contact *</label>
+                    <input id="contact" name="contact" type="text" maxlength="200" required placeholder="Email, phone, or Telegram @handle" class="mt-1.5 w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 shadow-xs placeholder:text-slate-400 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/30" />
+                  </div>
+                </div>
+
+                <div>
+                  <label for="service_type" class="block text-sm font-semibold text-slate-700">Service *</label>
+                  <select id="service_type" name="service_type" required class="mt-1.5 w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 shadow-xs focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/30">
+                    <option value="">Choose a service&hellip;</option>
+                    <option value="B2B Automation">B2B Automation</option>
+                    <option value="Design &amp; Content">Design &amp; Content</option>
+                    <option value="Print-on-Demand &amp; Custom Order">Print-on-Demand &amp; Custom Order</option>
+                  </select>
+                </div>
+
+                <div>
+                  <div class="flex items-center justify-between gap-3">
+                    <label for="request_details" class="block text-sm font-semibold text-slate-700">Project details</label>
+                    <span class="text-xs text-slate-500">Optional &middot; max 4000 characters</span>
+                  </div>
+                  <textarea id="request_details" name="request_details" rows="5" maxlength="4000" placeholder="What do you need? Share links, quantities, deadlines, or examples you like." class="mt-1.5 w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 shadow-xs placeholder:text-slate-400 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/30"></textarea>
+                </div>
+
+                <label class="flex items-start gap-3 text-sm leading-relaxed text-slate-600">
+                  <input id="consent" name="consent" type="checkbox" required class="mt-0.5 h-4 w-4 shrink-0 rounded border-slate-300 accent-emerald-600" />
+                  <span>I agree that my details may be used to answer this request, as described in the <a href="/legal.html#privacy" class="font-semibold text-emerald-700 underline underline-offset-2 hover:text-emerald-800">Privacy Policy</a>. *</span>
+                </label>
+
+                <button id="order-submit" type="submit" class="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-emerald-600 px-5 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-emerald-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60">
+                  <span id="order-submit-label">Send request</span>
+                </button>
+
+                <p class="text-xs leading-relaxed text-slate-500">We review every request by hand. No payment is taken through this form.</p>
+              </form>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="bg-slate-900 text-slate-300">
+    <div class="mx-auto max-w-6xl px-4 py-12 sm:px-6 lg:px-8">
+      <div class="grid gap-10 md:grid-cols-4">
+        <div class="md:col-span-2">
+          <div class="flex items-center gap-2.5">
+            <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-emerald-500 text-lg font-black text-white" aria-hidden="true">C</span>
+            <span class="text-base font-extrabold tracking-tight text-white">ClearDeal Hub</span>
+          </div>
+          <p class="mt-4 max-w-md text-sm leading-relaxed text-slate-400">A unified hub for price-checked deals and custom digital solutions. We compare before we recommend, and a person reviews every order.</p>
+          <p class="mt-4 max-w-md text-xs leading-relaxed text-slate-500">Affiliate disclosure: We may earn a commission from links on this site at no extra cost to you. See the <a href="/legal.html#affiliate-disclosure" class="underline underline-offset-2 hover:text-slate-300">Affiliate &amp; Ad Disclosure</a>.</p>
+        </div>
+
+        <div>
+          <h2 class="text-sm font-semibold uppercase tracking-widest text-white">Explore</h2>
+          <ul class="mt-4 space-y-2 text-sm">
+            <li><a href="#deals" class="transition hover:text-white">Best Deals</a></li>
+            <li><a href="#services" class="transition hover:text-white">Services &amp; Custom Orders</a></li>
+            <li><a href="/legal.html" class="transition hover:text-white">Legal Center</a></li>
+          </ul>
+        </div>
+
+        <div>
+          <h2 class="text-sm font-semibold uppercase tracking-widest text-white">Legal</h2>
+          <ul class="mt-4 space-y-2 text-sm">
+            <li><a href="/legal.html#privacy" class="transition hover:text-white">Privacy Policy</a></li>
+            <li><a href="/legal.html#terms" class="transition hover:text-white">Terms of Service</a></li>
+            <li><a href="/legal.html#refund-shipping" class="transition hover:text-white">Refund &amp; Shipping Policy</a></li>
+            <li><a href="/legal.html#affiliate-disclosure" class="transition hover:text-white">Affiliate &amp; Ad Disclosure</a></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="mt-10 flex flex-col gap-3 border-t border-slate-800 pt-6 text-xs text-slate-400 sm:flex-row sm:items-center sm:justify-between">
+        <p>&copy; 2026 ClearDeal Hub. All rights reserved.</p>
+        <p class="max-w-xl leading-relaxed">ClearDeal Hub is a deals and services portal. We are not the seller of third-party products. Prices and availability can change without notice.</p>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>

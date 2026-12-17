@@ -1,0 +1,14 @@
+{
+  "extends": "../../tsconfig.json",
+  "compilerOptions": {
+    "types": ["@cloudflare/workers-types"],
+    "resolveJsonModule": true
+  },
+  "include": [
+    "src/**/*.ts",
+    "../../core/types.ts",
+    "../../agents/04_deal_arbitrage/index.ts",
+    "../../agents/04_deal_arbitrage/sample-feed.json",
+    "../../agents/06_watchdog_radar/index.ts"
+  ]
+}

@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Command HQ — ClearDeal Hub</title>
+  <meta name="description" content="Private Command HQ for ClearDeal Hub: agent health, approvals, leads, dead-letter queue, and revenue ledger." />
+  <meta name="robots" content="noindex, nofollow" />
+  <meta name="theme-color" content="#020617" />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <link rel="stylesheet" href="/styles.css" />
+  <script src="/config.js" defer></script>
+  <script src="/app.js" defer></script>
+</head>
+<body class="min-h-screen bg-slate-950 font-sans text-slate-100 antialiased">
+  <!-- Login gate -->
+  <div id="login-view" class="flex min-h-screen items-center justify-center px-4 py-12">
+    <div class="w-full max-w-md">
+      <div class="rounded-3xl border border-slate-800 bg-slate-900/80 p-8 shadow-2xl shadow-black/40">
+        <div class="flex items-center gap-3">
+          <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-emerald-500 text-lg font-black text-slate-950" aria-hidden="true">H</span>
+          <div class="leading-tight">
+            <p class="text-sm font-extrabold tracking-tight text-white">ClearDeal Hub</p>
+            <p class="text-[11px] font-semibold uppercase tracking-widest text-emerald-400">Private Command HQ</p>
+          </div>
+        </div>
+
+        <h1 class="mt-6 text-2xl font-extrabold tracking-tight text-white">Unlock the control panel</h1>
+        <p class="mt-2 text-sm leading-relaxed text-slate-400">Enter the admin secret to see agent health, approvals, orders, and the ledger. The secret stays in this browser tab only.</p>
+
+        <div id="demo-banner" class="mt-4 hidden rounded-xl border border-amber-500/30 bg-amber-500/10 px-4 py-3 text-sm leading-relaxed text-amber-200" role="note">
+          <strong class="font-semibold">Demo mode:</strong> the API is not connected. Enter any token to preview sample data.
+        </div>
+
+        <form id="login-form" class="mt-6 space-y-4" novalidate>
+          <div>
+            <label for="admin-secret" class="block text-xs font-semibold uppercase tracking-wide text-slate-400">Admin secret</label>
+            <input id="admin-secret" name="admin_secret" type="password" autocomplete="current-password" placeholder="ADMIN_AUTH_SECRET" class="mt-1.5 w-full rounded-xl border border-slate-700 bg-slate-950 px-3.5 py-2.5 text-sm text-slate-100 placeholder:text-slate-600 focus:border-emerald-400 focus:outline-none focus:ring-2 focus:ring-emerald-400/30" />
+          </div>
+          <p id="login-error" class="rounded-xl border border-rose-500/30 bg-rose-500/10 px-3.5 py-2.5 text-sm text-rose-200" role="alert" hidden></p>
+          <button id="login-submit" type="submit" class="inline-flex w-full items-center justify-center rounded-xl bg-emerald-500 px-4 py-3 text-sm font-bold text-slate-950 transition hover:bg-emerald-400 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-900 disabled:cursor-not-allowed disabled:opacity-60">
+            <span id="login-submit-label">Unlock HQ</span>
+          </button>
+        </form>
+
+        <p class="mt-4 text-xs leading-relaxed text-slate-500">The secret is sent only in the <span class="font-mono text-slate-400">X-Admin-Secret</span> header to your API. This page never stores it on a server.</p>
+      </div>
+      <p class="mt-6 text-center text-xs text-slate-600">ClearDeal Hub &middot; Private dashboard &middot; Not indexed</p>
+    </div>
+  </div>
+
+  <!-- Dashboard -->
+  <div id="app-view" class="hidden min-h-screen">
+    <header class="sticky top-0 z-40 border-b border-slate-800 bg-slate-950/90 backdrop-blur-md">
+      <div class="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6 lg:px-8">
+        <div class="flex items-center gap-3">
+          <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-emerald-500 text-base font-black text-slate-950" aria-hidden="true">H</span>
+          <div class="leading-tight">
+            <p class="text-sm font-extrabold tracking-tight text-white">ClearDeal Hub</p>
+            <p class="text-[11px] font-semibold uppercase tracking-widest text-emerald-400">Command HQ</p>
+          </div>
+          <span id="demo-badge" class="hidden rounded-full border border-amber-500/30 bg-amber-500/10 px-2.5 py-1 text-[11px] font-bold text-amber-200">Demo data</span>
+        </div>
+        <div class="flex items-center gap-2">
+          <span id="updated-at" class="hidden text-xs text-slate-500 sm:inline"></span>
+          <button id="refresh-button" type="button" class="rounded-xl border border-slate-700 bg-slate-900 px-3.5 py-2 text-xs font-semibold text-slate-200 transition hover:bg-slate-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 disabled:cursor-not-allowed disabled:opacity-50">Refresh</button>
+          <button id="lock-button" type="button" class="rounded-xl border border-slate-700 bg-slate-900 px-3.5 py-2 text-xs font-semibold text-slate-200 transition hover:bg-slate-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400">Lock</button>
+        </div>
+      </div>
+
+      <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <nav id="tab-nav" role="tablist" aria-label="Command HQ sections" class="flex gap-1 overflow-x-auto">
+          <button role="tab" id="tab-radar" data-tab="radar" aria-controls="panel-radar" aria-selected="true" class="shrink-0 border-b-2 border-transparent px-3 py-2.5 text-sm font-semibold text-slate-400 transition hover:text-slate-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 aria-selected:border-emerald-400 aria-selected:text-emerald-300">Radar &amp; Health</button>
+          <button role="tab" id="tab-approvals" data-tab="approvals" aria-controls="panel-approvals" aria-selected="false" class="inline-flex shrink-0 items-center gap-2 border-b-2 border-transparent px-3 py-2.5 text-sm font-semibold text-slate-400 transition hover:text-slate-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 aria-selected:border-emerald-400 aria-selected:text-emerald-300">
+            Approvals
+            <span id="approvals-badge" class="rounded-full bg-slate-800 px-2 py-0.5 text-[11px] font-bold text-slate-300">0</span>
+          </button>
+          <button role="tab" id="tab-leads" data-tab="leads" aria-controls="panel-leads" aria-selected="false" class="shrink-0 border-b-2 border-transparent px-3 py-2.5 text-sm font-semibold text-slate-400 transition hover:text-slate-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 aria-selected:border-emerald-400 aria-selected:text-emerald-300">Leads &amp; DLQ</button>
+          <button role="tab" id="tab-ledger" data-tab="ledger" aria-controls="panel-ledger" aria-selected="false" class="shrink-0 border-b-2 border-transparent px-3 py-2.5 text-sm font-semibold text-slate-400 transition hover:text-slate-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 aria-selected:border-emerald-400 aria-selected:text-emerald-300">Revenue Ledger</button>
+        </nav>
+      </div>
+    </header>
+
+    <main class="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
+      <div id="global-error" class="mb-5 rounded-2xl border border-rose-500/30 bg-rose-500/10 px-4 py-3 text-sm text-rose-200" role="alert" hidden></div>
+
+      <!-- Tab 1: Radar & Agent Health -->
+      <section id="panel-radar" role="tabpanel" aria-labelledby="tab-radar" class="space-y-6">
+        <div class="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+          <div>
+            <h1 class="text-2xl font-extrabold tracking-tight text-white sm:text-3xl">Radar &amp; Agent Health</h1>
+            <p class="mt-1.5 text-sm text-slate-400">Live view of every agent. <span class="text-slate-300">Reset</span> closes the circuit and clears errors. <span class="text-slate-300">Pause</span> opens the circuit so the agent stops taking tasks. <span class="text-slate-300">Run deal scan</span> runs 04_deal_arbitrage and queues new deals for approval.</p>
+          </div>
+          <button id="run-deal-scan" type="button" class="inline-flex shrink-0 items-center justify-center rounded-xl bg-emerald-500 px-4 py-2.5 text-sm font-bold text-slate-950 transition hover:bg-emerald-400 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-950 disabled:cursor-not-allowed disabled:opacity-50">
+            <span id="run-deal-scan-label">Run deal scan</span>
+          </button>
+        </div>
+        <div id="health-summary" class="grid gap-3 sm:grid-cols-2 lg:grid-cols-4"></div>
+        <div id="agents-grid" class="grid gap-4 md:grid-cols-2 xl:grid-cols-3"></div>
+      </section>
+
+      <!-- Tab 2: Approval Queue -->
+      <section id="panel-approvals" role="tabpanel" aria-labelledby="tab-approvals" class="space-y-6" hidden>
+        <div>
+          <h1 class="text-2xl font-extrabold tracking-tight text-white sm:text-3xl">Approval Queue (HITL)</h1>
+          <p class="mt-1.5 text-sm text-slate-400">Pending posts, deals, quotes, and replies. Nothing is sent, published, or paid until you approve it.</p>
+        </div>
+        <div id="approvals-list" class="grid gap-4 lg:grid-cols-2"></div>
+      </section>
+
+      <!-- Tab 3: Leads, Orders & Dead-Letter Queue -->
+      <section id="panel-leads" role="tabpanel" aria-labelledby="tab-leads" class="space-y-8" hidden>
+        <div>
+          <h1 class="text-2xl font-extrabold tracking-tight text-white sm:text-3xl">Leads, Orders &amp; Dead-Letter Queue</h1>
+          <p class="mt-1.5 text-sm text-slate-400">Incoming client requests and failed tasks held safely for retry.</p>
+        </div>
+
+        <div>
+          <div class="flex items-center justify-between gap-3">
+            <h2 class="text-lg font-bold text-white">Orders &amp; Leads</h2>
+            <span id="orders-count" class="text-xs font-semibold text-slate-500">0</span>
+          </div>
+          <div id="orders-table-wrap" class="mt-3 overflow-x-auto rounded-2xl border border-slate-800 bg-slate-900"></div>
+        </div>
+
+        <div>
+          <div class="flex items-center justify-between gap-3">
+            <h2 class="text-lg font-bold text-white">Dead-Letter Queue</h2>
+            <span id="dlq-count" class="text-xs font-semibold text-slate-500">0</span>
+          </div>
+          <p class="mt-1 text-sm text-slate-400">Tasks that failed after retries. They wait here until the agent is fixed and the task is retried.</p>
+          <div id="dlq-table-wrap" class="mt-3 overflow-x-auto rounded-2xl border border-slate-800 bg-slate-900"></div>
+        </div>
+      </section>
+
+      <!-- Tab 4: Revenue Ledger & Summary -->
+      <section id="panel-ledger" role="tabpanel" aria-labelledby="tab-ledger" class="space-y-6" hidden>
+        <div>
+          <h1 class="text-2xl font-extrabold tracking-tight text-white sm:text-3xl">Revenue Ledger &amp; Summary</h1>
+          <p class="mt-1.5 text-sm text-slate-400">Net totals per earning stream. Log income or a payout to keep the ledger current.</p>
+        </div>
+
+        <div id="ledger-cards" class="grid gap-4 sm:grid-cols-2 lg:grid-cols-5"></div>
+
+        <div class="grid gap-6 lg:grid-cols-12">
+          <div class="lg:col-span-5">
+            <div class="rounded-2xl border border-slate-800 bg-slate-900 p-5 sm:p-6">
+              <h2 class="text-lg font-bold text-white">Log a payout or income</h2>
+              <p class="mt-1 text-sm text-slate-400">Money out is saved as a negative amount, so stream totals stay net.</p>
+              <form id="ledger-form" class="mt-5 space-y-4" novalidate>
+                <div>
+                  <label for="ledger-stream" class="block text-xs font-semibold uppercase tracking-wide text-slate-400">Earning stream</label>
+                  <select id="ledger-stream" name="stream" class="mt-1.5 w-full rounded-xl border border-slate-700 bg-slate-950 px-3.5 py-2.5 text-sm text-slate-100 focus:border-emerald-400 focus:outline-none focus:ring-2 focus:ring-emerald-400/30">
+                    <option value="AFFILIATE">AFFILIATE</option>
+                    <option value="CONTENT">CONTENT</option>
+                    <option value="B2B">B2B</option>
+                    <option value="POD">POD</option>
+                    <option value="ARBITRAGE">ARBITRAGE</option>
+                  </select>
+                </div>
+                <div class="grid gap-4 sm:grid-cols-2">
+                  <div>
+                    <label for="ledger-direction" class="block text-xs font-semibold uppercase tracking-wide text-slate-400">Type</label>
+                    <select id="ledger-direction" name="direction" class="mt-1.5 w-full rounded-xl border border-slate-700 bg-slate-950 px-3.5 py-2.5 text-sm text-slate-100 focus:border-emerald-400 focus:outline-none focus:ring-2 focus:ring-emerald-400/30">
+                      <option value="in">Money in</option>
+                      <option value="out">Payout out</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label for="ledger-currency" class="block text-xs font-semibold uppercase tracking-wide text-slate-400">Currency</label>
+                    <select id="ledger-currency" name="currency" class="mt-1.5 w-full rounded-xl border border-slate-700 bg-slate-950 px-3.5 py-2.5 text-sm text-slate-100 focus:border-emerald-400 focus:outline-none focus:ring-2 focus:ring-emerald-400/30">
+                      <option value="USD">USD</option>
+                      <option value="EUR">EUR</option>
+                      <option value="GBP">GBP</option>
+                    </select>
+                  </div>
+                </div>
+                <div>
+                  <label for="ledger-amount" class="block text-xs font-semibold uppercase tracking-wide text-slate-400">Amount</label>
+                  <input id="ledger-amount" name="amount" type="number" min="0.01" step="0.01" inputmode="decimal" placeholder="0.00" class="mt-1.5 w-full rounded-xl border border-slate-700 bg-slate-950 px-3.5 py-2.5 text-sm text-slate-100 placeholder:text-slate-600 focus:border-emerald-400 focus:outline-none focus:ring-2 focus:ring-emerald-400/30" />
+                </div>
+                <div>
+                  <label for="ledger-notes" class="block text-xs font-semibold uppercase tracking-wide text-slate-400">Notes <span class="font-normal normal-case text-slate-500">(optional)</span></label>
+                  <input id="ledger-notes" name="notes" type="text" maxlength="500" placeholder="e.g. Affiliate payout for November" class="mt-1.5 w-full rounded-xl border border-slate-700 bg-slate-950 px-3.5 py-2.5 text-sm text-slate-100 placeholder:text-slate-600 focus:border-emerald-400 focus:outline-none focus:ring-2 focus:ring-emerald-400/30" />
+                </div>
+                <p id="ledger-error" class="rounded-xl border border-rose-500/30 bg-rose-500/10 px-3.5 py-2.5 text-sm text-rose-200" role="alert" hidden></p>
+                <button id="ledger-submit" type="submit" class="inline-flex w-full items-center justify-center rounded-xl bg-emerald-500 px-4 py-2.5 text-sm font-bold text-slate-950 transition hover:bg-emerald-400 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-900 disabled:cursor-not-allowed disabled:opacity-50">
+                  <span id="ledger-submit-label">Log entry</span>
+                </button>
+              </form>
+            </div>
+          </div>
+
+          <div class="lg:col-span-7">
+            <div class="flex items-center justify-between gap-3">
+              <h2 class="text-lg font-bold text-white">Recent entries</h2>
+              <span id="ledger-count" class="text-xs font-semibold text-slate-500">0</span>
+            </div>
+            <div id="ledger-table-wrap" class="mt-3 overflow-x-auto rounded-2xl border border-slate-800 bg-slate-900"></div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <div id="toast" class="pointer-events-none fixed bottom-5 right-5 z-50 hidden max-w-sm rounded-xl border px-4 py-3 text-sm shadow-xl" role="status" aria-live="polite"></div>
+  </div>
+</body>
+</html>

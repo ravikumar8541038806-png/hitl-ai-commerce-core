@@ -1,0 +1,24 @@
+# Cloudflare Worker config for hitl-api-core.
+name = "hitl-api-core"
+main = "src/index.ts"
+compatibility_date = "2026-12-01"
+
+# D1 binding. Replace database_id with your real ID (see docs/SETUP_GUIDE.md).
+[[d1_databases]]
+binding = "DB"
+database_name = "hitl-commerce"
+database_id = "00000000-0000-0000-0000-000000000000"
+
+# Optional: public/legal JSON price feed for 04_deal_arbitrage.
+# When empty or not set, the agent uses the bundled sample-feed.json.
+[vars]
+DEAL_FEED_URL = ""
+
+# Watchdog Radar Cron Trigger: every 5 minutes.
+[triggers]
+crons = ["*/5 * * * *"]
+
+# Secrets: set them with `wrangler secret put <NAME>`. Never put them in this file.
+#   TELEGRAM_BOT_TOKEN
+#   TELEGRAM_CHAT_ID
+#   ADMIN_AUTH_SECRET
