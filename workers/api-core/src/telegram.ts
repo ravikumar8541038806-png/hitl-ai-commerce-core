@@ -30,7 +30,9 @@ async function callTelegramApi(
   payload: Record<string, unknown>,
 ): Promise<TelegramCallResult> {
   const token = env.TELEGRAM_BOT_TOKEN;
-  if (!token) {
+  if (env.STAGE==='test' || !token || env.PRIVATE_BOT_ENABLED !== 'true' || !env.TELEGRAM_WEBHOOK_SECRET?.trim() ||
+      !env.TELEGRAM_OWNER_ID || env.TELEGRAM_OWNER_ID !== env.TELEGRAM_CHAT_ID ||
+      !/^[1-9]\d+$/.test(env.TELEGRAM_OWNER_ID)) {
     return { ok: false, description: 'TELEGRAM_BOT_TOKEN is not set.' };
   }
 
@@ -54,12 +56,12 @@ async function callTelegramApi(
     }
     return {
       ok: false,
-      description: data.description ?? `Telegram API returned HTTP ${response.status}.`,
+      description: `Telegram API returned HTTP ${response.status}.`,
     };
   } catch (error) {
     return {
       ok: false,
-      description: error instanceof Error ? error.message : 'Telegram request failed.',
+      description: 'Telegram request failed.',
     };
   }
 }
@@ -99,9 +101,14 @@ export async function sendTelegramApprovalCard(
   if (!chatId) {
     return { ok: false, description: 'TELEGRAM_CHAT_ID is not set.' };
   }
+  const row = await env.DB.prepare("SELECT payload_json,expires_at FROM approval_queue WHERE id=? AND target='STOREFRONT' AND status='PENDING' AND compliance_status='PASSED'")
+    .bind(card.id).first<{payload_json:string;expires_at:string}>();
+  if (!row) return {ok:false};
+  const preview = buildApprovalCardText({ ...card, summary: 'Storefront until ' + row.expires_at + ' UTC\n' + row.payload_json });
+  if (preview.length > 4000) return {ok:false};
   return callTelegramApi(env, 'sendMessage', {
     chat_id: chatId,
-    text: buildApprovalCardText(card),
+    text: preview,
     disable_web_page_preview: true,
     reply_markup: {
       inline_keyboard: [

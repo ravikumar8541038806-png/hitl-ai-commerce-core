@@ -169,15 +169,17 @@ export function formatUsd(value: number): string {
 }
 
 /** Builds the DEAL draft. The affiliate disclosure is attached here, before the guard runs. */
-export function buildDealDraft(candidate: DealCandidate): OutgoingDraft {
-  const title = `Deal: ${candidate.product_name} at ${formatUsd(candidate.cheapest_price)} (save ${candidate.saving_percent}%)`.slice(
+export function buildDealDraft(candidate: DealCandidate, currency: 'INR'|'USD'='USD'): OutgoingDraft {
+  const money = currency === 'USD' ? formatUsd :
+    (amount:number) => new Intl.NumberFormat('en-IN',{style:'currency',currency}).format(amount);
+  const title = `Deal: ${candidate.product_name} at ${money(candidate.cheapest_price)} (save ${candidate.saving_percent}%)`.slice(
     0,
     200,
   );
   const source = candidate.source_name ?? 'approved partner source';
   const body = [
     `${candidate.product_name} is ${candidate.saving_percent}% below the average price.`,
-    `Cheapest price: ${formatUsd(candidate.cheapest_price)}. Average price: ${formatUsd(candidate.avg_price)}. You save about ${formatUsd(candidate.saving_amount)}.`,
+    `Cheapest price: ${money(candidate.cheapest_price)}. Average price: ${money(candidate.avg_price)}. You save about ${money(candidate.saving_amount)}.`,
     `Source: ${source}.`,
     'Prices and availability can change. Check the price on the seller page before you buy.',
     '',
@@ -191,6 +193,16 @@ export function buildDealDraft(candidate: DealCandidate): OutgoingDraft {
     body,
     affiliateUrl: candidate.affiliate_url,
     flags: { hasPrivacyPolicyLink: true, hasTermsLink: true },
+    metadata: {
+      ...(currency === "INR" ? { currency } : {}),
+      product_name: candidate.product_name,
+      category: candidate.category,
+      cheapest_price: candidate.cheapest_price,
+      avg_price: candidate.avg_price,
+      affiliate_url: candidate.affiliate_url,
+      source_name: candidate.source_name,
+      disclosure_text: AFFILIATE_DISCLOSURE_TEXT,
+    },
   };
 }
 

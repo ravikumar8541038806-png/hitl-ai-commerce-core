@@ -18,7 +18,7 @@ docs/              Blueprint and setup guide
 
 ## Status
 
-Scaffold only. Feature logic comes in later steps.
+See [implementation progress](docs/IMPLEMENTATION_PROGRESS.md) and [local operations](docs/ARCHITECTURE.md) for current capabilities and release gates.
 
 ## Start here
 

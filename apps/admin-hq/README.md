@@ -8,7 +8,7 @@ Deploys to Cloudflare Pages. Dark theme.
 The dashboard is gated by `ADMIN_AUTH_SECRET`.
 
 1. The login screen asks for the admin secret.
-2. The secret is kept in `sessionStorage` for this browser tab only.
+2. The secret is kept in page memory until reload or logout.
 3. Every API call sends it in the `X-Admin-Secret` header.
 4. **Lock** clears the secret and returns to the login screen.
 
@@ -40,7 +40,7 @@ window.HITL_CONFIG = {
 ```
 
 - When `API_BASE` is set, the login screen checks the secret against the API. Errors are shown; there is no mock fallback.
-- When `API_BASE` is empty, the dashboard runs in **demo mode** with sample data. Any non-empty token unlocks it. This is for local preview only.
+- On localhost with `?demo` and an empty `API_BASE`, the dashboard runs in **demo mode** with sample data. Any non-empty token unlocks it. This is for local preview only.
 
 This file is public. Never put secrets in it.
 

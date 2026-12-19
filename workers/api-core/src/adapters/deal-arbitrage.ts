@@ -8,13 +8,13 @@ import {
   type ApprovalQueueStore,
   type TelegramApprovalNotifier,
 } from '../../../../agents/04_deal_arbitrage';
-import sampleFeed from '../../../../agents/04_deal_arbitrage/sample-feed.json';
 import type { AgentHealthStore, DeadLetterStore } from '../../../../core/circuit_breaker';
 import type {
   AgentHealth,
   ApprovalQueueInsert,
   DeadLetterItem,
 } from '../../../../core/types';
+import type { Task } from '../../../../core/framework';
 import type { Env } from '../env';
 import { sendTelegramApprovalCard } from '../telegram';
 
@@ -52,7 +52,7 @@ export function createD1AgentHealthStore(db: D1Database): AgentHealthStore {
              last_heartbeat = excluded.last_heartbeat,
              error_count = excluded.error_count,
              circuit_state = excluded.circuit_state,
-             last_error = excluded.last_error`,
+             last_error = excluded.last_error WHERE agents_health.circuit_state <> 'OPEN'`,
         )
         .bind(
           health.agent_id,
@@ -89,14 +89,17 @@ export function createD1DeadLetterStore(db: D1Database): DeadLetterStore {
   };
 }
 
-export function createD1ApprovalQueueStore(db: D1Database): ApprovalQueueStore {
+export function createD1ApprovalQueueStore(db: D1Database, task?:Task): ApprovalQueueStore {
   return {
     async insert(item: ApprovalQueueInsert): Promise<void> {
-      await db
+      const inserted = await db
         .prepare(
           `INSERT INTO approval_queue
-             (id, type, title, payload_json, compliance_status, status, created_at, decided_at)
-           VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
+             (id, type, title, payload_json, compliance_status, status, created_at, decided_at, target, expires_at,task_id)
+           SELECT ?, ?, ?, ?, ?, ?, ?, ?, 'STOREFRONT', datetime('now','+24 hours'),?
+           WHERE ? IS NULL OR (EXISTS (SELECT 1 FROM tasks WHERE lease=? AND state='RUNNING' AND lease_until>unixepoch())
+           AND NOT EXISTS (SELECT 1 FROM agents_health WHERE agent_id='04_deal_arbitrage' AND circuit_state='OPEN'))
+           ON CONFLICT DO NOTHING`,
         )
         .bind(
           item.id,
@@ -106,9 +109,10 @@ export function createD1ApprovalQueueStore(db: D1Database): ApprovalQueueStore {
           item.compliance_status,
           item.status,
           item.created_at ?? new Date().toISOString(),
-          item.decided_at ?? null,
+          item.decided_at ?? null, task?.id??null,task?.id??null,task?.lease??null,
         )
         .run();
+      if (!inserted.meta.changes) throw Error('Duplicate or inactive proposal');
     },
   };
 }
@@ -128,19 +132,19 @@ export function createTelegramNotifier(env: Env): TelegramApprovalNotifier {
 
 export interface LoadedDealFeed {
   feed: unknown;
-  source: 'live' | 'sample';
+  source: 'live' | 'test';
   feed_url: string | null;
 }
 
 /**
  * Loads the price feed for the deal agent.
- * - DEAL_FEED_URL set: fetches that public/legal JSON feed (http or https).
- * - DEAL_FEED_URL empty or not set: uses the bundled sample-feed.json.
+ * - DEAL_FEED_URL set: fetches that public/legal JSON feed (https).
+ * - DEAL_FEED_URL empty or not set: fails closed.
  */
 export async function loadDealFeed(env: Env): Promise<LoadedDealFeed> {
   const rawUrl = env.DEAL_FEED_URL?.trim();
   if (!rawUrl) {
-    return { feed: sampleFeed, source: 'sample', feed_url: null };
+    throw new FeedLoadError('Authorized feed required.');
   }
 
   let url: URL;
@@ -149,19 +153,18 @@ export async function loadDealFeed(env: Env): Promise<LoadedDealFeed> {
   } catch {
     throw new FeedLoadError('DEAL_FEED_URL is not a valid URL.');
   }
-  if (url.protocol !== 'https:' && url.protocol !== 'http:') {
-    throw new FeedLoadError('DEAL_FEED_URL must use http or https.');
+  if (url.protocol !== 'https:' || url.username || url.password) {
+    throw new FeedLoadError('DEAL_FEED_URL must use https.');
   }
 
   let response: Response;
   try {
     response = await fetch(url.href, {
-      headers: { accept: 'application/json' },
+      redirect: 'error', headers: { accept: 'application/json' },
       signal: AbortSignal.timeout(FEED_TIMEOUT_MS),
     });
   } catch (error) {
-    const detail = error instanceof Error ? error.message : 'request failed';
-    throw new FeedLoadError(`Could not fetch DEAL_FEED_URL: ${detail}.`);
+    throw new FeedLoadError('Feed unavailable.');
   }
 
   if (!response.ok) {
@@ -181,11 +184,11 @@ export async function loadDealFeed(env: Env): Promise<LoadedDealFeed> {
 }
 
 /** Builds the deal agent with D1 stores and the Telegram approval card notifier. */
-export function createDealArbitrageAgent(env: Env): DealArbitrageAgent {
+export function createDealArbitrageAgent(env: Env,task:Task): DealArbitrageAgent {
   return new DealArbitrageAgent({
     health: createD1AgentHealthStore(env.DB),
     deadLetters: createD1DeadLetterStore(env.DB),
-    approvals: createD1ApprovalQueueStore(env.DB),
-    notifier: createTelegramNotifier(env),
+    approvals: createD1ApprovalQueueStore(env.DB,task),
+    notifier: env.PRIVATE_BOT_ENABLED === 'true' ? createTelegramNotifier(env) : undefined,
   });
 }

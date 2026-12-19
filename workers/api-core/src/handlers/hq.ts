@@ -129,7 +129,8 @@ export async function handleCreateLedgerEntry(request: Request, env: Env): Promi
     notes,
     logged_at: new Date().toISOString(),
   };
-  await insertLedgerEntry(env.DB, entry);
+  if (raw.kind==='REFUND' && (amount>=0 || !notes)) return errorJson('Refunds require a negative amount and evidence.',400);
+  await insertLedgerEntry(env.DB, entry, raw.kind==='REFUND');
   return json({ entry }, 201);
 }
 

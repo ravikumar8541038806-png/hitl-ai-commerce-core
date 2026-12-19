@@ -5,5 +5,5 @@
 //   "https://hitl-api-core.YOUR-SUBDOMAIN.workers.dev"
 // Leave it empty ("") for demo mode with sample data (local preview).
 window.HITL_CONFIG = {
-  API_BASE: "",
+  API_BASE: "https://hitl-ai-commerce-core.ktravi181229.workers.dev",
 };

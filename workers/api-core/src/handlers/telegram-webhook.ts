@@ -7,7 +7,7 @@ import {
 } from '../../../../agents/06_watchdog_radar';
 import { countDeadLetters, decideApproval, fixAgent, listAgentHealth, setAgentKilled } from '../db';
 import type { Env } from '../env';
-import { errorJson, json, readJsonBody } from '../http';
+import { errorJson, json, readJsonBody, timingSafeEqual } from '../http';
 import {
   answerCallbackQuery,
   clearApprovalButtons,
@@ -15,6 +15,7 @@ import {
 } from '../telegram';
 
 interface TelegramChat {
+  type?: string;
   id: number;
 }
 
@@ -47,7 +48,7 @@ interface TelegramUpdate {
 }
 
 const AGENT_ID_PATTERN = /^[a-z0-9][a-z0-9_-]{0,63}$/;
-const CALLBACK_PATTERN = /^(approve|reject):(.{1,128})$/;
+const CALLBACK_PATTERN = /^(approve|reject):([a-zA-Z0-9_-]{1,48})$/;
 
 function isOwnerChat(env: Env, chatId: number | string | undefined): boolean {
   const owner = env.TELEGRAM_CHAT_ID?.trim();
@@ -62,6 +63,7 @@ function buildVaultText(env: Env): string {
     'Vault check (values are hidden):',
     `- TELEGRAM_BOT_TOKEN: ${state(env.TELEGRAM_BOT_TOKEN)}`,
     `- TELEGRAM_CHAT_ID: ${state(env.TELEGRAM_CHAT_ID)}`,
+    `- TELEGRAM_WEBHOOK_SECRET: ${state(env.TELEGRAM_WEBHOOK_SECRET)}`,
     `- ADMIN_AUTH_SECRET: ${state(env.ADMIN_AUTH_SECRET)}`,
     '',
     'Rules: secrets live only in Worker secrets and local .dev.vars.',
@@ -92,8 +94,8 @@ async function handleCommand(env: Env, text: string): Promise<void> {
       listAgentHealth(env.DB),
       countDeadLetters(env.DB),
     ]);
-    const summary = buildWatchdogSummary(agents, deadLetterCount, new Date());
-    await sendTelegramMessage(env, formatHealthSummaryForTelegram(summary, agents));
+    const summary = buildWatchdogSummary(agents.map(a=>a.agent_id==='06_watchdog_radar'?a:{...a,last_heartbeat:new Date().toISOString()}), deadLetterCount, new Date());
+    await sendTelegramMessage(env, formatHealthSummaryForTelegram(summary, agents.map(a => ({...a,last_error:null}))));
     return;
   }
 
@@ -147,7 +149,7 @@ async function handleCallback(env: Env, callback: TelegramCallbackQuery): Promis
 
   const decision: 'APPROVED' | 'REJECTED' = match[1] === 'approve' ? 'APPROVED' : 'REJECTED';
   const id = match[2];
-  const result = await decideApproval(env.DB, id, decision, new Date().toISOString());
+  const result = await decideApproval(env, id, decision, 'TELEGRAM');
 
   let toast: string;
   if (result.updated && result.item) {
@@ -157,21 +159,47 @@ async function handleCallback(env: Env, callback: TelegramCallbackQuery): Promis
   } else if (!result.item) {
     toast = 'Approval item not found.';
   } else {
-    toast = `Already ${result.item.status}: ${result.item.title}`;
+    toast = `No change. Status ${result.item.status}. Review in HQ.`;
   }
 
   await answerCallbackQuery(env, callback.id, toast.slice(0, 200));
 
-  if (result.item && callback.message?.message_id !== undefined && chatId !== undefined) {
+  if (result.updated && callback.message?.message_id !== undefined && chatId !== undefined) {
     await clearApprovalButtons(env, chatId, callback.message.message_id);
   }
 }
 
 export async function handleTelegramWebhook(request: Request, env: Env): Promise<Response> {
+  const webhookSecret = env.TELEGRAM_WEBHOOK_SECRET?.trim();
+  if (!webhookSecret || env.PRIVATE_BOT_ENABLED !== 'true') return errorJson('Unauthorized.',401);
+  {
+    const provided = request.headers.get('x-telegram-bot-api-secret-token');
+    if (!provided || !timingSafeEqual(provided, webhookSecret)) {
+      return errorJson('Unauthorized.', 401);
+    }
+  }
+
   const body = await readJsonBody<TelegramUpdate>(request, 32_000);
   if (!body.ok) return errorJson(body.error, 400);
 
   const update = body.data;
+  const cb = update.callback_query;
+  const chat = (cb?.message ?? update.message)?.chat;
+  const sender = (cb ?? update.message)?.from?.id;
+  if (typeof chat?.id !== 'number' || chat.id<=0 || chat.type !== 'private' || !Number.isSafeInteger(sender) || !sender ||
+      sender !== chat.id || String(sender) !== env.TELEGRAM_OWNER_ID || !isOwnerChat(env,chat.id))
+    return errorJson('Forbidden.',403);
+  if (!Number.isSafeInteger(update.update_id) || (update.update_id ?? -1) < 0 ||
+      Boolean(cb) === Boolean(update.message) ||
+      (cb ? typeof cb.id !== 'string' || !cb.id || cb.id.length > 128 ||
+        typeof cb.data !== 'string' || !CALLBACK_PATTERN.test(cb.data) || !Number.isSafeInteger(cb.message?.message_id)
+        : typeof update.message?.text !== 'string' || update.message.text.length > 256))
+    return errorJson('Invalid event.',400);
+  const command = update.message?.text?.match(/^\/([a-z_]+)/i)?.[1]?.toLowerCase();
+  const action = cb?.data ?? (command && ['status','kill','fix','vault'].includes(command) ? command : 'help');
+  const event = await env.DB.prepare('INSERT OR IGNORE INTO webhook_events(update_id,callback_id,action) VALUES (?,?,?)')
+    .bind(update.update_id,cb?.id ?? null,action).run();
+  if (!event.meta.changes) return json({ ignored: true });
 
   if (update.callback_query) {
     await handleCallback(env, update.callback_query);

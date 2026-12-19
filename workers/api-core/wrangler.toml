@@ -9,9 +9,20 @@ binding = "DB"
 database_name = "hitl-commerce"
 database_id = "3fee50b4-689d-4c80-99e0-492f81cfcd82"
 
+# Workers Observability (logs and traces).
+[observability]
+enabled = true
+
+[observability.traces]
+enabled = true
+
 # Optional: public/legal JSON price feed for 04_deal_arbitrage.
-# When empty or not set, the agent uses the bundled sample-feed.json.
+# Empty disables ingestion. Use explicit local overrides for isolated tests.
 [vars]
+STAGE = "production"
+EXECUTION_ENABLED = "false"
+DEALS_ENABLED = "false"
+PRIVATE_BOT_ENABLED = "false"
 DEAL_FEED_URL = ""
 
 # Watchdog Radar Cron Trigger: every 5 minutes.
@@ -21,4 +32,6 @@ crons = ["*/5 * * * *"]
 # Secrets: set them with `wrangler secret put <NAME>`. Never put them in this file.
 #   TELEGRAM_BOT_TOKEN
 #   TELEGRAM_CHAT_ID
+#   TELEGRAM_WEBHOOK_SECRET (required for private bot)
+#   TELEGRAM_OWNER_ID
 #   ADMIN_AUTH_SECRET

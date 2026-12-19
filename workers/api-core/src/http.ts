@@ -3,7 +3,6 @@
 import type { Env } from './env';
 
 const CORS_HEADERS: Record<string, string> = {
-  'access-control-allow-origin': '*',
   'access-control-allow-headers': 'Content-Type, Authorization, X-Admin-Secret',
   'access-control-allow-methods': 'GET, POST, OPTIONS',
 };
@@ -49,7 +48,21 @@ export async function readJsonBody<T>(
 ): Promise<JsonBodyResult<T>> {
   let text: string;
   try {
-    text = await request.text();
+    const reader = request.body?.getReader();
+    const decoder = new TextDecoder();
+    text = '';
+    let bytes = 0;
+    while (reader) {
+      const part = await reader.read();
+      if (part.done) break;
+      bytes += part.value.byteLength;
+      if (bytes > maxChars * 4) {
+        await reader.cancel();
+        return { ok: false, error: 'Body too large.' };
+      }
+      text += decoder.decode(part.value, { stream: true });
+    }
+    text += decoder.decode();
   } catch {
     return { ok: false, error: 'Could not read the request body.' };
   }
@@ -75,7 +88,7 @@ export async function readJsonBody<T>(
   return { ok: true, data: parsed as T };
 }
 
-function timingSafeEqual(a: string, b: string): boolean {
+export function timingSafeEqual(a: string, b: string): boolean {
   const encoder = new TextEncoder();
   const left = encoder.encode(a);
   const right = encoder.encode(b);
@@ -104,7 +117,7 @@ function readProvidedSecret(request: Request): string | null {
  */
 export function requireAdmin(request: Request, env: Env): Response | null {
   const expected = env.ADMIN_AUTH_SECRET;
-  if (!expected || expected.trim().length === 0) {
+  if (!['local','test'].includes(env.STAGE ?? '') || !expected || expected.trim().length < 32) {
     return errorJson('Admin access is not configured.', 503);
   }
   const provided = readProvidedSecret(request);
@@ -112,4 +125,14 @@ export function requireAdmin(request: Request, env: Env): Response | null {
     return errorJson('Unauthorized.', 401);
   }
   return null;
+}
+
+export async function rateLimited(req: Request, env: Env, scope: 'hq' | 'order' | 'click') {
+  const minute = Math.floor(Date.now()/60000);
+  const ip = req.headers.get('cf-connecting-ip') ?? 'local';
+  const bytes = await crypto.subtle.digest('SHA-256',new TextEncoder().encode([scope,minute,ip].join('|')));
+  const key = Array.from(new Uint8Array(bytes)).join('.');
+  const row = await env.DB.prepare(`INSERT INTO request_limits VALUES (?,?,1)
+    ON CONFLICT(bucket) DO UPDATE SET hits=hits+1 RETURNING hits`).bind(key,minute).first<{hits:number}>();
+  return !row || row.hits > (scope === 'order' ? 5 : 90);
 }

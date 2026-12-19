@@ -69,6 +69,8 @@ export interface OutgoingDraft {
   /** When set, the draft must include an affiliate disclosure. */
   affiliateUrl?: string | null;
   flags?: DraftFlags;
+  /** Optional structured fields preserved in approval_queue.payload_json for publishing. */
+  metadata?: Record<string, unknown>;
 }
 
 export interface ComplianceResult {

@@ -7,7 +7,7 @@ Deploys to Cloudflare Pages with no server code.
 
 - `index.html` — homepage:
   - hero and overview,
-  - Best Deals / price comparison cards from `GET /api/deals` (with sample fallback data for local preview),
+  - Best Deals / price comparison cards from `GET /api/deals`,
   - Services & Custom Orders form that posts to `POST /api/orders`,
   - footer with legal links.
 - `legal.html` — Privacy Policy, Terms of Service, Refund & Shipping Policy, Affiliate & Ad Disclosure.
@@ -25,10 +25,9 @@ window.HITL_CONFIG = {
 Leave `API_BASE` empty to call `/api` on the same origin.
 This file is public. Never put secrets in it.
 
-## Mock fallback
+## Availability
 
-If `GET /api/deals` fails, returns no deals, or the API is not configured, the page shows
-six sample deals and a short note that says they are samples. This is for local preview only.
+Empty and unavailable results are displayed separately. No fallback offers are shown.
 
 ## Build
 
@@ -69,7 +68,7 @@ npx wrangler pages deploy apps/public-portal/dist --project-name hitl-public-por
 
 - `index.html` — homepage.
 - `legal.html` — legal pages with section anchors: `#privacy`, `#terms`, `#refund-shipping`, `#affiliate-disclosure`.
-- `public/app.js` — deals loading, mock fallback, order form validation and submit, mobile menu.
+- `public/app.js` — deals loading, order form validation and submit, mobile menu.
 - `public/config.js` — public runtime config (`API_BASE`).
 - `public/favicon.svg` — site icon.
 - `public/_headers` — Cloudflare Pages headers.

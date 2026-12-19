@@ -1,6 +1,6 @@
 // ClearDeal Hub — Public Portal script.
 // Plain JavaScript. No build step and no external libraries.
-// Deals come from GET /api/deals. If the API is not reachable, mock deals are shown.
+// Deals come from GET /api/deals.
 
 (function () {
   'use strict';
@@ -8,75 +8,7 @@
   var DEFAULT_DISCLOSURE =
     'Disclosure: This page contains affiliate links. We may earn a commission if you buy through them, at no extra cost to you.';
 
-  // Sample deals for local preview when the API is not reachable.
-  var MOCK_DEALS = [
-    {
-      id: 'sample-1',
-      product_name: 'Noise-Cancelling Wireless Headphones',
-      category: 'Audio',
-      cheapest_price: 149.99,
-      avg_price: 199.99,
-      affiliate_url: 'https://example.com/deals/wireless-headphones',
-      source_name: 'Official Partner Store',
-      disclosure_text: DEFAULT_DISCLOSURE,
-      is_published: 1,
-    },
-    {
-      id: 'sample-2',
-      product_name: '27-inch 4K USB-C Monitor',
-      category: 'Home Office',
-      cheapest_price: 279.0,
-      avg_price: 349.0,
-      affiliate_url: 'https://example.com/deals/4k-monitor',
-      source_name: 'Trusted Electronics Retailer',
-      disclosure_text: DEFAULT_DISCLOSURE,
-      is_published: 1,
-    },
-    {
-      id: 'sample-3',
-      product_name: 'Robot Vacuum with Self-Empty Dock',
-      category: 'Smart Home',
-      cheapest_price: 319.99,
-      avg_price: 429.99,
-      affiliate_url: 'https://example.com/deals/robot-vacuum',
-      source_name: 'Partner Marketplace',
-      disclosure_text: DEFAULT_DISCLOSURE,
-      is_published: 1,
-    },
-    {
-      id: 'sample-4',
-      product_name: 'Electric Standing Desk (140 cm)',
-      category: 'Workspace',
-      cheapest_price: 239.0,
-      avg_price: 299.0,
-      affiliate_url: 'https://example.com/deals/standing-desk',
-      source_name: 'Official Store',
-      disclosure_text: DEFAULT_DISCLOSURE,
-      is_published: 1,
-    },
-    {
-      id: 'sample-5',
-      product_name: 'GPS Fitness Smartwatch',
-      category: 'Fitness',
-      cheapest_price: 129.5,
-      avg_price: 179.5,
-      affiliate_url: 'https://example.com/deals/fitness-smartwatch',
-      source_name: 'Authorized Reseller',
-      disclosure_text: DEFAULT_DISCLOSURE,
-      is_published: 1,
-    },
-    {
-      id: 'sample-6',
-      product_name: 'Ergonomic Mesh Office Chair',
-      category: 'Workspace',
-      cheapest_price: 184.0,
-      avg_price: 229.0,
-      affiliate_url: 'https://example.com/deals/office-chair',
-      source_name: 'Partner Store',
-      disclosure_text: DEFAULT_DISCLOSURE,
-      is_published: 1,
-    },
-  ];
+
 
   var config = window.HITL_CONFIG || {};
   var API_BASE = typeof config.API_BASE === 'string' ? config.API_BASE.replace(/\/+$/, '') : '';
@@ -94,10 +26,10 @@
     );
   }
 
-  function formatPrice(value) {
+  function formatPrice(value, currency) {
     var amount = Number(value);
     if (!Number.isFinite(amount)) return '\u2014';
-    return new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(amount);
+    return new Intl.NumberFormat('en-US', { style: 'currency', currency: currency || 'USD' }).format(amount);
   }
 
   function safeUrl(value) {
@@ -182,9 +114,9 @@
 
     var averageLine = hasAverage
       ? '<p class="mt-0.5 text-xs text-slate-500">Avg. price <span class="line-through">' +
-        formatPrice(average) +
+        formatPrice(average, deal.currency) +
         '</span>' +
-        (saving > 0 ? ' &middot; save ' + formatPrice(saving) : '') +
+        (saving > 0 ? ' &middot; save ' + formatPrice(saving, deal.currency) : '') +
         '</p>'
       : '';
 
@@ -213,16 +145,16 @@
       escapeHtml(deal.product_name) +
       '</h3>' +
       '<p class="mt-1 text-xs font-medium uppercase tracking-wide text-slate-500">' +
-      source +
+      source + (deal.observed ? ' &middot; Observed ' + escapeHtml(new Date(deal.observed*1000).toLocaleString()) : '') +
       '</p>' +
       '<div class="mt-4 flex-1 border-t border-slate-100 pt-4">' +
       '<p class="text-xs text-slate-500">Cheapest price</p>' +
       '<p class="text-2xl font-extrabold tracking-tight text-slate-900">' +
-      formatPrice(cheapest) +
+      formatPrice(cheapest, deal.currency) +
       '</p>' +
       averageLine +
       '</div>' +
-      '<a href="' +
+      '<a ' + (deal.observed ? 'data-offer="' + escapeHtml(deal.id) + '" ' : '') + 'href="' +
       escapeHtml(url) +
       '" target="_blank" rel="sponsored nofollow noopener" class="mt-4 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-emerald-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-emerald-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 focus-visible:ring-offset-2">View deal <span aria-hidden="true">&rarr;</span></a>' +
       '<p class="mt-3 text-[11px] leading-relaxed text-slate-500">' +
@@ -237,9 +169,30 @@
     dealsGrid.innerHTML = deals.map(dealCardHtml).join('');
   }
 
+  var search = document.getElementById('offer-search');
+  var inventory = [];
+  var visit = window.crypto.randomUUID ? window.crypto.randomUUID() : null;
+  function filterOffers() {
+    var query = search ? search.value.trim().toLowerCase() : '';
+    var items = inventory.filter(function (item) {
+      return (!item.expires || item.expires * 1000 > Date.now()) &&
+        (item.product_name + ' ' + item.category).toLowerCase().indexOf(query) >= 0;
+    });
+    renderDeals(items);
+    setDealsNote(items.length ? '' : query ? 'No matching offers.' : 'No published deals right now.');
+  }
+  if (search) search.addEventListener('input', filterOffers);
+  if (dealsGrid) dealsGrid.addEventListener('click', function (event) {
+    var link = event.target.closest('a[data-offer]');
+    if (link) fetch(API_BASE + '/api/clicks', {
+      method:'POST', headers:{'Content-Type':'application/json'}, credentials:'omit',
+      referrerPolicy:'no-referrer', keepalive:true, body:JSON.stringify({offer:link.dataset.offer,visit:visit})
+    }).catch(function () {});
+  });
+
   async function loadDeals() {
     var deals = [];
-    var usedFallback = false;
+    setDealsNote('Loading deals...');
 
     try {
       var response = await fetch(API_BASE + '/api/deals', {
@@ -248,21 +201,24 @@
       });
       if (!response.ok) throw new Error('HTTP ' + response.status);
       var data = await response.json();
-      if (!data || !Array.isArray(data.deals) || data.deals.length === 0) {
+      if (!data || !Array.isArray(data.deals)) {
         throw new Error('No live deals');
       }
       deals = data.deals;
     } catch (error) {
-      usedFallback = true;
-      deals = MOCK_DEALS;
+      renderDeals([]);
+      setDealsNote('Deals are unavailable. Refresh to retry.');
+      return;
     }
-
-    renderDeals(deals);
-    setDealsNote(
-      usedFallback
-        ? 'Live deals are not available right now. Showing sample deals for preview. Prices and links are examples.'
-        : '',
-    );
+    inventory = deals;
+    filterOffers();
+    inventory.forEach(function (item) {
+      if (item.observed && visit) fetch(API_BASE+'/api/views',{
+        method:'POST',headers:{'Content-Type':'application/json'},credentials:'omit',
+        referrerPolicy:'no-referrer',body:JSON.stringify({offer:item.id,visit:visit})
+      }).catch(function () {});
+      if (item.expires) setTimeout(filterOffers, Math.max(0,item.expires*1000-Date.now()+100));
+    });
   }
 
   // ---------------------------------------------------------------------------
@@ -345,6 +301,7 @@
             customer_name: customerName,
             contact: contact,
             service_type: serviceType,
+            consent: consent, consent_version: 'inquiry-v1',
             request_details: requestDetails || null,
           }),
           signal: timeoutSignal(15000),

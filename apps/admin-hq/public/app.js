@@ -1,14 +1,14 @@
 // ClearDeal Hub — Private Command HQ script.
 // Plain JavaScript. No external libraries.
-// Auth: the admin secret is kept in sessionStorage and sent as X-Admin-Secret.
-// Demo mode: when API_BASE is empty, sample data is used for local preview.
+// Auth: the admin secret is kept in memory and sent as X-Admin-Secret.
+// Demo requires an explicit localhost preview.
 
 (function () {
   'use strict';
 
   var config = window.HITL_CONFIG || {};
   var API_BASE = typeof config.API_BASE === 'string' ? config.API_BASE.replace(/\/+$/, '') : '';
-  var DEMO = API_BASE === '';
+  var DEMO = location.hostname === 'localhost' && location.search === '?demo' && !API_BASE;
   var TOKEN_KEY = 'hitl_hq_token';
   var STREAMS = ['AFFILIATE', 'CONTENT', 'B2B', 'POD', 'ARBITRAGE'];
   var STREAM_META = {
@@ -420,8 +420,9 @@
 
   function unlock(token) {
     state.token = token;
+    if (secretInput) secretInput.value = '';
     try {
-      sessionStorage.setItem(TOKEN_KEY, token);
+      sessionStorage.removeItem(TOKEN_KEY);
     } catch (error) {
       // sessionStorage can be blocked. The dashboard still works for this page load.
     }
@@ -599,12 +600,50 @@
 
     try {
       var results = await Promise.all([
-        apiRequest('/api/health'),
+        apiRequest('/api/hq/health'),
         apiRequest('/api/hq/approvals?status=PENDING&limit=100'),
         apiRequest('/api/hq/orders?limit=100'),
         apiRequest('/api/hq/dead-letters?limit=100'),
         apiRequest('/api/hq/ledger?limit=100'),
+        apiRequest('/api/hq/briefing'),
+        apiRequest('/api/hq/approvals?status=APPROVED&limit=20'),
+        apiRequest('/api/hq/insights'),
+        apiRequest('/api/hq/experiments'),
       ]);
+      var report = results[7];
+      report.experiments = results[8].experiments;
+      document.getElementById('recommendation').textContent = report.recommendation;
+      document.getElementById('insights').innerHTML = [
+        ['categories','Attributed clicks and commissions'],['manual','Manual ledger by stream'],
+        ['delivery','Delivery outcomes'],['reviews','Review outcomes'],['experiments','CTR comparisons'],
+        ['security','Recent private bot actions']
+      ].map(function (section) {
+        var rows = report[section[0]];
+        return '<section><h4 class="font-semibold text-white">' + section[1] + '</h4>' +
+          (rows.length ? rows.map(function (row) {
+            return '<p class="mt-1 break-words">' + Object.keys(row).map(function (key) {
+              var value = row[key];
+              return escapeHtml(key.replace(/_/g,' ') + ' ' + (value == null ? 'not measured yet' : value));
+            }).join(' | ') + '</p>';
+          }).join('') : '<p>Not measured yet</p>') + '</section>';
+      }).join('');
+      state.healthStatus = results[0].status;
+      var brief = results[5];
+      document.getElementById('briefing').textContent = (brief.testOnly ? 'Test data | ' : '') +
+        brief.period + ' | Views ' + brief.views + ' | Unique clicks ' + brief.unique_clicks +
+        ' | CTR ' + (brief.ctr === null ? 'not measured yet' : (brief.ctr * 100).toFixed(1) + '%') +
+        ' | Pending reviews ' + brief.backlog + ' | Delivery issues ' + brief.failures;
+      document.getElementById('commissions').textContent = 'All-time commissions | ' +
+        (brief.balances.map(function (b) {
+          return b.currency + ' confirmed ' + (b.confirmed/100).toFixed(2) + ', pending ' + (b.pending/100).toFixed(2);
+        }).join(' | ') || 'not measured yet');
+      document.getElementById('receipts').innerHTML = results[6].approvals.map(function (a) {
+        return '<li>' + escapeHtml([a.title,a.target,a.decision_source,a.decided_at,a.delivery || 'No receipt'].join(' | ')) + '</li>';
+      }).join('') || '<li>No approvals recorded.</li>';
+      var registry = results[0].registry;
+      if (registry) document.getElementById('engine-status').textContent = registry.engines.map(function (e) {
+        return e.id + (e.enabled ? ' enabled (' + e.runs + '/' + e.cap + ' scans today)' : ' disabled');
+      }).join(' | ');
       state.agents = (results[0] && results[0].agents) || [];
       state.approvals = (results[1] && results[1].approvals) || [];
       state.orders = (results[2] && results[2].orders) || [];
@@ -653,6 +692,7 @@
       else overall = 'GREEN';
     }
 
+    if (state.healthStatus) overall = state.healthStatus;
     healthSummary.innerHTML =
       '<div class="rounded-2xl border border-slate-800 bg-slate-900 p-4">' +
       '<p class="text-xs font-semibold uppercase tracking-wide text-slate-500">Overall status</p>' +
@@ -813,10 +853,10 @@
       '<span class="text-xs text-slate-500">' + escapeHtml(relativeTime(item.created_at)) + '</span>' +
       '</div>' +
       '<h3 class="mt-3 text-base font-semibold leading-snug text-slate-100">' + escapeHtml(item.title) + '</h3>' +
-      '<p class="mt-1 text-xs text-slate-500">Compliance: ' + escapeHtml(item.compliance_status) + ' &middot; ID: <span class="font-mono">' + id + '</span></p>' +
+      '<p class="mt-1 text-xs text-slate-500">Target ' + escapeHtml(item.target || 'Internal review') + ' &middot; ' + escapeHtml(item.expires_at || '') + ' &middot; Compliance: ' + escapeHtml(item.compliance_status) + ' &middot; ID: <span class="font-mono">' + id + '</span></p>' +
       '<pre class="mt-3 max-h-48 flex-1 overflow-auto whitespace-pre-wrap break-words rounded-xl border border-slate-800 bg-slate-950/70 p-3 font-mono text-xs leading-relaxed text-slate-300">' + escapeHtml(pretty) + '</pre>' +
       '<div class="mt-4 flex gap-2">' +
-      '<button type="button" data-decide="APPROVE" data-approval-id="' + id + '" class="flex-1 rounded-xl bg-emerald-500 px-3 py-2.5 text-sm font-bold text-slate-950 transition hover:bg-emerald-400 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-900 disabled:cursor-not-allowed disabled:opacity-50">Approve</button>' +
+      '<button type="button" ' + (!DEMO && (item.compliance_status !== 'PASSED' || (item.target !== 'STOREFRONT' && item.type !== 'POST' && item.type !== 'QUOTE')) ? 'disabled ' : '') + 'data-decide="APPROVE" data-approval-id="' + id + '" class="flex-1 rounded-xl bg-emerald-500 px-3 py-2.5 text-sm font-bold text-slate-950 transition hover:bg-emerald-400 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-900 disabled:cursor-not-allowed disabled:opacity-50">Approve</button>' +
       '<button type="button" data-decide="REJECT" data-approval-id="' + id + '" class="flex-1 rounded-xl border border-rose-500/40 bg-rose-500/10 px-3 py-2.5 text-sm font-bold text-rose-200 transition hover:bg-rose-500/20 focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-400 disabled:cursor-not-allowed disabled:opacity-50">Reject</button>' +
       '</div>' +
       '</article>'
@@ -851,7 +891,8 @@
       state.updatedAt = new Date().toISOString();
       renderApprovals();
       updateUpdatedAt();
-      showToast(decision === 'APPROVE' ? 'Approved.' : 'Rejected.', 'success');
+      if (!DEMO) await loadAll();
+      showToast(decision === 'APPROVE' ? (DEMO ? 'Demo approval.' : 'Approved. See delivery status in HQ.') : 'Rejected.', 'success');
     } catch (error) {
       if (error.status === 401) {
         lock('Your session is locked. Enter the admin secret again.');
@@ -1122,8 +1163,9 @@
 
   setInterval(function () {
     if (!state.token || state.activeTab !== 'radar' || document.hidden || DEMO) return;
-    apiRequest('/api/health')
+    apiRequest('/api/hq/health')
       .then(function (data) {
+        state.healthStatus = data.status;
         state.agents = (data && data.agents) || [];
         state.updatedAt = new Date().toISOString();
         renderHealth();
@@ -1140,33 +1182,6 @@
 
   async function init() {
     if (DEMO && demoBanner) demoBanner.classList.remove('hidden');
-
-    var saved = '';
-    try {
-      saved = sessionStorage.getItem(TOKEN_KEY) || '';
-    } catch (error) {
-      saved = '';
-    }
-
-    if (saved) {
-      if (DEMO) {
-        unlock(saved);
-        return;
-      }
-      state.token = saved;
-      try {
-        await apiRequest('/api/hq/approvals?limit=1');
-        unlock(saved);
-        return;
-      } catch (error) {
-        state.token = '';
-        try {
-          sessionStorage.removeItem(TOKEN_KEY);
-        } catch (storageError) {
-          // Ignore storage errors.
-        }
-      }
-    }
 
     if (secretInput) secretInput.focus();
   }

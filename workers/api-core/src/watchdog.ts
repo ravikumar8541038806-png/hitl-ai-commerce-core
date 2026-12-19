@@ -24,10 +24,9 @@ export async function runWatchdogRadar(
   const nowIso = now.toISOString();
   const cutoffIso = new Date(now.getTime() - STALE_HEARTBEAT_MS).toISOString();
 
-  // The Watchdog reports its own heartbeat so it does not look stale.
-  await touchHeartbeat(env.DB, WATCHDOG_AGENT_ID, nowIso);
-
+  await env.DB.prepare('DELETE FROM request_limits WHERE minute < ?').bind(Math.floor(now.getTime()/60000)-2).run();
   const stale = await listStaleAgents(env.DB, cutoffIso);
+  await touchHeartbeat(env.DB, WATCHDOG_AGENT_ID, nowIso);
   const newlyStale = stale.filter((agent) => agent.status !== 'RED');
 
   for (const agent of newlyStale) {
@@ -52,6 +51,8 @@ export async function runWatchdogRadar(
     alerted = result.ok;
   }
 
+  await env.DB.prepare("INSERT INTO run_history(id,agent_id,outcome,completed,delivery_failures) VALUES (?,?,'SUCCESS',CURRENT_TIMESTAMP,?)")
+    .bind(crypto.randomUUID(),WATCHDOG_AGENT_ID,newlyStale.length && !alerted ? 1 : 0).run();
   return {
     checked_at: nowIso,
     stale_agents: stale.map((agent) => agent.agent_id),

@@ -5,5 +5,5 @@
 //   "https://hitl-api-core.YOUR-SUBDOMAIN.workers.dev"
 // Leave it empty ("") to call /api on the same origin (for example with a proxy).
 window.HITL_CONFIG = {
-  API_BASE: "",
+  API_BASE: "https://hitl-ai-commerce-core.ktravi181229.workers.dev",
 };

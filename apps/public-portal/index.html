@@ -4,7 +4,7 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>ClearDeal Hub — Best Deals &amp; Custom Digital Solutions</title>
-  <meta name="description" content="Compare hand-checked deals against average prices and request custom digital services: B2B automation, design and content, and print-on-demand orders." />
+  <meta name="description" content="Compare published offers against average prices and request custom digital services: B2B automation, design and content, and print-on-demand orders." />
   <meta name="theme-color" content="#059669" />
   <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
   <link rel="stylesheet" href="/styles.css" />
@@ -59,7 +59,7 @@
             Price comparison &middot; Digital services &middot; Custom orders
           </p>
           <h1 class="mt-5 text-4xl font-extrabold leading-tight tracking-tight text-slate-900 sm:text-5xl">Best deals and custom digital solutions in one place.</h1>
-          <p class="mt-5 max-w-xl text-base leading-relaxed text-slate-600 sm:text-lg">Compare hand-checked deals against average market prices, or tell us what you need. We handle B2B automation, design and content, and print-on-demand orders with a clear, human-reviewed process.</p>
+          <p class="mt-5 max-w-xl text-base leading-relaxed text-slate-600 sm:text-lg">Compare published offers against source-reported averages, or tell us what you need. We handle B2B automation, design and content, and print-on-demand orders with a clear, human-reviewed process.</p>
           <div class="mt-8 flex flex-col gap-3 sm:flex-row">
             <a href="#deals" class="inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-600 px-6 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-emerald-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 focus-visible:ring-offset-2">
               Browse best deals <span aria-hidden="true">&rarr;</span>
@@ -132,7 +132,7 @@
         <div class="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
           <div>
             <p class="text-xs font-semibold uppercase tracking-widest text-emerald-700">Best deals &amp; price comparison</p>
-            <h2 class="mt-2 text-3xl font-extrabold tracking-tight text-slate-900 sm:text-4xl">Today&rsquo;s hand-checked deals</h2>
+            <h2 class="mt-2 text-3xl font-extrabold tracking-tight text-slate-900 sm:text-4xl">Today&rsquo;s published offers</h2>
             <p class="mt-3 max-w-2xl text-slate-600">Each card shows the cheapest price we found next to the average price, so you can see the saving at a glance. Prices are shown in USD.</p>
           </div>
           <a href="/legal.html#affiliate-disclosure" class="shrink-0 text-sm font-semibold text-emerald-700 underline-offset-4 hover:underline">Read our affiliate disclosure</a>
@@ -142,6 +142,8 @@
           <strong class="font-semibold">Affiliate disclosure:</strong> Some links on this page are affiliate links. If you buy through them, we may earn a commission at no extra cost to you. Prices and availability can change. Always check the price on the seller&rsquo;s page before you buy.
         </div>
 
+        <label class="mt-4 block text-sm font-semibold" for="offer-search">Search by product or category</label>
+        <input type="search" id="offer-search" class="mt-2 w-full rounded-xl border border-slate-300 p-3 sm:max-w-md" />
         <p id="deals-note" class="mt-4 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm text-slate-600" role="status" hidden></p>
 
         <div id="deals-grid" class="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-3" aria-live="polite">

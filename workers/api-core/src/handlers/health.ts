@@ -3,6 +3,7 @@
 import type { AgentHealth } from '../../../../core/types';
 import { listAgentHealth } from '../db';
 import type { Env } from '../env';
+import { registry } from '../orchestrator';
 import { json } from '../http';
 
 export type OverallStatus = 'GREEN' | 'YELLOW' | 'RED' | 'UNKNOWN';
@@ -43,10 +44,16 @@ export function summarizeHealth(agents: AgentHealth[]): HealthSummary {
 export async function handleHealth(env: Env): Promise<Response> {
   const agents = await listAgentHealth(env.DB);
   const summary = summarizeHealth(agents);
+  const runs = await env.DB.prepare('SELECT * FROM run_history ORDER BY rowid DESC LIMIT 20').all();
+  const watchdog = agents.find(a => a.agent_id === '06_watchdog_radar');
+  if (!watchdog || Date.parse(watchdog.last_heartbeat) < Date.now()-900000) summary.status = 'RED';
   return json({
     status: summary.status,
     generated_at: new Date().toISOString(),
     counts: summary.counts,
+    registry: await registry(env),
+    expected: { manual:['04_deal_arbitrage'], scheduled:['06_watchdog_radar'] },
+    recent_runs:runs.results,
     agents,
   });
 }

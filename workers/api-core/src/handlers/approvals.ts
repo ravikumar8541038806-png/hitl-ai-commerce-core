@@ -76,7 +76,7 @@ export async function handleDecideApproval(
     return errorJson('decision must be APPROVE or REJECT.', 400);
   }
 
-  const result = await decideApproval(env.DB, id, decision, new Date().toISOString());
+  const result = await decideApproval(env, id, decision, 'HQ');
 
   if (!result.item) {
     return errorJson('Approval item not found.', 404);
@@ -84,7 +84,7 @@ export async function handleDecideApproval(
   if (!result.updated) {
     return json(
       {
-        error: `Approval item is already ${result.item.status}.`,
+        error: `Decision unavailable. Check validation, expiry and pause settings. Status ${result.item.status}.`,
         approval: withParsedPayload(result.item),
       },
       409,

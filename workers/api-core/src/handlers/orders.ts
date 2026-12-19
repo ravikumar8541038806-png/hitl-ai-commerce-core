@@ -6,7 +6,6 @@ import { createId } from '../../../../core/types';
 import { createOrderWithApproval } from '../db';
 import type { Env } from '../env';
 import { errorJson, json, readJsonBody } from '../http';
-import { sendTelegramApprovalCard } from '../telegram';
 
 export interface OrderInput {
   customer_name: string;
@@ -39,6 +38,10 @@ export function validateOrderInput(raw: Record<string, unknown>): ValidationResu
   const customer_name = readRequired('customer_name', 120);
   const contact = readRequired('contact', 200);
   const service_type = readRequired('service_type', 100);
+
+  if (raw.consent !== true || raw.consent_version !== 'inquiry-v1') errors.push('Current consent required.');
+  if (!/^(?:[^@\s]+@[^@\s]+\.[^@\s]+|@[\w]{5,32}|\+?[\d ()-]{7,25})$/.test(contact) ||
+      [contact,customer_name,service_type].some(v => /[\x00-\x1f]/.test(v))) errors.push('Invalid contact or name.');
 
   let request_details: string | null = null;
   const rawDetails = raw.request_details;
@@ -87,7 +90,7 @@ export async function handleCreateOrder(request: Request, env: Env): Promise<Res
     status: 'NEW',
   };
 
-  const title = `New order inquiry: ${input.service_type} (${input.customer_name})`.slice(0, 200);
+  const title = 'Service inquiry for internal review';
 
   const approval: ApprovalQueueInsert = {
     id: approvalId,
@@ -95,10 +98,6 @@ export async function handleCreateOrder(request: Request, env: Env): Promise<Res
     title,
     payload_json: JSON.stringify({
       order_id: orderId,
-      customer_name: input.customer_name,
-      contact: input.contact,
-      service_type: input.service_type,
-      request_details: input.request_details,
     }),
     compliance_status: 'PENDING',
     status: 'PENDING',
@@ -108,26 +107,5 @@ export async function handleCreateOrder(request: Request, env: Env): Promise<Res
 
   await createOrderWithApproval(env.DB, order, approval);
 
-  // Best effort: a Telegram failure must not fail the order.
-  const card = await sendTelegramApprovalCard(env, {
-    id: approvalId,
-    type: 'QUOTE',
-    title,
-    summary: `Customer: ${input.customer_name} | Contact: ${input.contact} | Service: ${input.service_type}`,
-  });
-
-  return json(
-    {
-      order,
-      approval: {
-        id: approvalId,
-        type: 'QUOTE',
-        status: 'PENDING',
-        compliance_status: 'PENDING',
-        created_at: now,
-      },
-      telegram_notified: card.ok,
-    },
-    201,
-  );
+  return json({ order: { id: orderId, status: 'NEW' }, telegram_notified: false }, 201);
 }
