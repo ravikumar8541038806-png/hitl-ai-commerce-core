@@ -56,13 +56,9 @@ Dashboard setup:
 - Build output directory: `apps/public-portal/dist`
 - Root directory: repository root
 
-Or deploy from the CLI after a build:
+Cloudflare Pages project `stambhaone` publishes https://stambhaone.pages.dev from main. The separate API Worker builds from the same repository. Keep PUBLIC_ORIGIN in workers/api-core/wrangler.toml equal to the production origin without a trailing slash. Verify GET /api/deals and an OPTIONS preflight for /api/orders with that Origin after any domain change. Keep HQ_ORIGIN separate.
 
-```bash
-npx wrangler pages deploy apps/public-portal/dist --project-name hitl-public-portal
-```
-
-`public/_headers` adds basic security headers on Pages.
+The Pages security policy in public/_headers restricts connections to the storefront and the configured API. Update connect-src alongside any change to the production API host. The local preview server does not apply Pages headers.
 
 ## Files
 

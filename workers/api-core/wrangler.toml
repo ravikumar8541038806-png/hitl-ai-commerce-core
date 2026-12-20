@@ -20,6 +20,7 @@ enabled = true
 # Empty disables ingestion. Use explicit local overrides for isolated tests.
 [vars]
 STAGE = "production"
+PUBLIC_ORIGIN = "https://stambhaone.pages.dev"
 EXECUTION_ENABLED = "false"
 DEALS_ENABLED = "false"
 PRIVATE_BOT_ENABLED = "false"
