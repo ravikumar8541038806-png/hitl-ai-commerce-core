@@ -59,3 +59,13 @@ Telegram public channel and bot registered and public previews checked. Both loc
 - Passed portal build, node --check public/app.js, node scripts/test-portal.mjs (synthetic data only), typecheck and git diff --check. Safety suite passed outside sandbox after Miniflare initialization failed inside it.
 - Browser checks at 1440 and 390 CSS px, mobile menu open/close, Legal Center, empty inquiry validation, 100 vs 80, equal totals and reset passed. No real inquiry submitted.
 - Public API returned an empty deals list directly. Local browser showed fetch fallback. Confirm allowed storefront origin and live inquiry connectivity before launch. No production changes. Deployment requires founder approval.
+
+## Order 011 - Cloudflare readiness
+- Dashboard confirmed main b495291 active at 100% on API Worker 71aa3a39. No portal build in that job. HTTPS root serves API metadata and public deals returned an empty array.
+- Proposed stambhaone.pages.dev origin received 403 on OPTIONS /api/orders. No order submitted. Domain assignment unconfirmed.
+- Prepared Pages CSP and cache headers locally. Build, generated header check, portal fixtures and diff check passed. No production changes made. Pending founder approval for separate Pages project and exact production PUBLIC_ORIGIN configuration, followed by live checks.
+
+### Order 011 released with founder approval
+- Created Git-integrated Pages project https://stambhaone.pages.dev on main. Initial b495291 storefront loaded. Commit 7235cda automatically deployed Pages 2be13fb9 and Worker 9a7b3404 at 100% traffic. This supersedes the pending release note above.
+- Live browser verified homepage, images, calculator (120 vs 90), Legal Center and empty published inventory. Production-origin OPTIONS /api/orders returned 204 with exact allow-origin. No live order or payment. Cache and CSP confirmed on JS and CSS. Direct CLI homepage and discovery.svg checks reset despite successful browser loads.
+- Update and revert instructions in docs/STAMBHAONE_UPDATES.md. Social profile backlink updates remain separate.
