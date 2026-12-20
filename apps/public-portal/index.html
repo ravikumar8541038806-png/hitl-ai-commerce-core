@@ -3,9 +3,12 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>ClearDeal Hub — Best Deals &amp; Custom Digital Solutions</title>
+  <title>StambhaOne | ClearDeal Hub, price comparisons &amp; digital services</title>
   <meta name="description" content="Compare published offers against average prices and request custom digital services: B2B automation, design and content, and print-on-demand orders." />
-  <meta name="theme-color" content="#059669" />
+  <meta name="theme-color" content="#091322" />
+  <meta property="og:title" content="StambhaOne | ClearDeal Hub" />
+  <meta property="og:description" content="Compare offers, check price differences and request a human-reviewed quote for digital services." />
+  <meta property="og:type" content="website" />
   <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
   <link rel="stylesheet" href="/styles.css" />
   <script src="/config.js" defer></script>
@@ -17,16 +20,14 @@
   <!-- Header -->
   <header class="sticky top-0 z-50 border-b border-slate-200/70 bg-white/85 backdrop-blur-md">
     <div class="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3 sm:px-6 lg:px-8">
-      <a href="/" class="flex items-center gap-2.5" aria-label="ClearDeal Hub home">
-        <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-emerald-600 text-lg font-black text-white shadow-sm" aria-hidden="true">C</span>
-        <span class="leading-tight">
-          <span class="block text-base font-extrabold tracking-tight text-slate-900">ClearDeal Hub</span>
-          <span class="block text-[11px] font-medium uppercase tracking-widest text-emerald-700">Deals &amp; Digital Solutions</span>
-        </span>
+      <a href="/" class="flex items-center gap-2.5" aria-label="StambhaOne home">
+        <img src="/favicon.svg" width="38" height="38" alt="" />
+        <span class="wordmark">Stambha<span>One</span></span>
       </a>
 
       <nav class="hidden items-center gap-7 text-sm font-medium text-slate-600 md:flex" aria-label="Main">
-        <a href="#deals" class="transition hover:text-emerald-700">Best Deals</a>
+        <a href="#deals" class="transition hover:text-emerald-700">Deals</a>
+        <a href="#compare" class="transition hover:text-emerald-700">Compare</a>
         <a href="#services" class="transition hover:text-emerald-700">Services</a>
         <a href="/legal.html" class="transition hover:text-emerald-700">Legal</a>
         <a href="#services" class="rounded-xl bg-emerald-600 px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-emerald-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 focus-visible:ring-offset-2">Request a quote</a>
@@ -41,7 +42,8 @@
 
     <div id="mobile-menu" class="hidden border-t border-slate-200 bg-white px-4 pb-4 pt-2 md:hidden">
       <nav class="flex flex-col gap-1 text-sm font-medium text-slate-700" aria-label="Mobile">
-        <a href="#deals" class="rounded-lg px-3 py-2 transition hover:bg-slate-50">Best Deals</a>
+        <a href="#deals" class="rounded-lg px-3 py-2 transition hover:bg-slate-50">Deals</a>
+        <a href="#compare" class="rounded-lg px-3 py-2 transition hover:bg-slate-50">Compare</a>
         <a href="#services" class="rounded-lg px-3 py-2 transition hover:bg-slate-50">Services &amp; Custom Orders</a>
         <a href="/legal.html" class="rounded-lg px-3 py-2 transition hover:bg-slate-50">Legal</a>
         <a href="#services" class="mt-2 rounded-xl bg-emerald-600 px-4 py-2.5 text-center text-sm font-semibold text-white transition hover:bg-emerald-700">Request a quote</a>
@@ -50,100 +52,38 @@
   </header>
 
   <main id="main">
-    <!-- Hero -->
-    <section class="relative overflow-hidden border-b border-slate-200 bg-linear-to-b from-emerald-50 via-white to-sky-50">
-      <div class="mx-auto grid max-w-6xl items-center gap-10 px-4 py-14 sm:px-6 lg:grid-cols-2 lg:gap-14 lg:px-8 lg:py-20">
+    <section class="intro" aria-labelledby="headline">
+      <div class="mx-auto grid max-w-6xl items-center px-4 sm:px-6 lg:px-8">
         <div>
-          <p class="inline-flex items-center gap-2 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-800">
-            <span class="h-1.5 w-1.5 rounded-full bg-emerald-500" aria-hidden="true"></span>
-            Price comparison &middot; Digital services &middot; Custom orders
-          </p>
-          <h1 class="mt-5 text-4xl font-extrabold leading-tight tracking-tight text-slate-900 sm:text-5xl">Best deals and custom digital solutions in one place.</h1>
-          <p class="mt-5 max-w-xl text-base leading-relaxed text-slate-600 sm:text-lg">Compare published offers against source-reported averages, or tell us what you need. We handle B2B automation, design and content, and print-on-demand orders with a clear, human-reviewed process.</p>
-          <div class="mt-8 flex flex-col gap-3 sm:flex-row">
-            <a href="#deals" class="inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-600 px-6 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-emerald-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 focus-visible:ring-offset-2">
-              Browse best deals <span aria-hidden="true">&rarr;</span>
-            </a>
-            <a href="#services" class="inline-flex items-center justify-center gap-2 rounded-xl border border-slate-300 bg-white px-6 py-3 text-sm font-semibold text-slate-800 shadow-sm transition hover:border-emerald-300 hover:text-emerald-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 focus-visible:ring-offset-2">
-              Request a service
-            </a>
-          </div>
-          <ul class="mt-8 grid gap-3 text-sm text-slate-600 sm:grid-cols-3">
-            <li class="flex items-start gap-2">
-              <span class="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-emerald-100 text-xs font-bold text-emerald-700" aria-hidden="true">&#10003;</span>
-              Cheap price shown next to the average
-            </li>
-            <li class="flex items-start gap-2">
-              <span class="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-emerald-100 text-xs font-bold text-emerald-700" aria-hidden="true">&#10003;</span>
-              Human review before every quote
-            </li>
-            <li class="flex items-start gap-2">
-              <span class="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-emerald-100 text-xs font-bold text-emerald-700" aria-hidden="true">&#10003;</span>
-              Clear legal and affiliate disclosures
-            </li>
-          </ul>
-        </div>
-
-        <div class="relative">
-          <div class="rounded-3xl border border-slate-200 bg-white/90 p-6 shadow-xl shadow-emerald-100/60 backdrop-blur-sm sm:p-8">
-            <p class="text-xs font-semibold uppercase tracking-widest text-emerald-700">What you can do here</p>
-            <ul class="mt-5 space-y-4">
-              <li class="flex items-start gap-3">
-                <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-emerald-50 text-lg" aria-hidden="true">&#127991;&#65039;</span>
-                <div>
-                  <p class="text-sm font-semibold text-slate-900">Find a better price</p>
-                  <p class="mt-0.5 text-sm leading-relaxed text-slate-600">See the cheapest price and the average price side by side, with the saving up front.</p>
-                </div>
-              </li>
-              <li class="flex items-start gap-3">
-                <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-sky-50 text-lg" aria-hidden="true">&#9881;&#65039;</span>
-                <div>
-                  <p class="text-sm font-semibold text-slate-900">B2B automation</p>
-                  <p class="mt-0.5 text-sm leading-relaxed text-slate-600">Ask for workflow automation, spreadsheet clean-up, or simple API integrations.</p>
-                </div>
-              </li>
-              <li class="flex items-start gap-3">
-                <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-amber-50 text-lg" aria-hidden="true">&#127912;</span>
-                <div>
-                  <p class="text-sm font-semibold text-slate-900">Design &amp; content</p>
-                  <p class="mt-0.5 text-sm leading-relaxed text-slate-600">Briefs for graphics, brand assets, and content drafts, prepared for your review.</p>
-                </div>
-              </li>
-              <li class="flex items-start gap-3">
-                <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-violet-50 text-lg" aria-hidden="true">&#128230;</span>
-                <div>
-                  <p class="text-sm font-semibold text-slate-900">Print-on-demand &amp; custom orders</p>
-                  <p class="mt-0.5 text-sm leading-relaxed text-slate-600">Custom products, small batches, and fulfilment coordination.</p>
-                </div>
-              </li>
-            </ul>
-            <div class="mt-6 rounded-2xl bg-slate-900 p-4 text-sm text-slate-200">
-              <p class="font-semibold text-white">How orders work</p>
-              <p class="mt-1 leading-relaxed text-slate-300">You send a request. A human reviews it. You get a clear quote before any work or payment.</p>
-            </div>
+          <p class="kicker">ClearDeal Hub</p>
+          <h1 id="headline">Shop smarter.<br><em>Compare first.</em></h1>
+          <p class="summary">Check offers against average prices, compare two products or get a custom quote for digital work.</p>
+          <div class="actions">
+            <a href="#deals">Explore deals <span aria-hidden="true">&darr;</span></a>
+            <a href="#compare">Compare prices</a>
           </div>
         </div>
+        <img src="/discovery.svg" alt="" width="520" height="420" fetchpriority="high">
       </div>
     </section>
 
-    <!-- Best Deals -->
     <section id="deals" class="scroll-mt-20 bg-slate-50 py-16 sm:py-20">
       <div class="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
         <div class="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
           <div>
-            <p class="text-xs font-semibold uppercase tracking-widest text-emerald-700">Best deals &amp; price comparison</p>
-            <h2 class="mt-2 text-3xl font-extrabold tracking-tight text-slate-900 sm:text-4xl">Today&rsquo;s published offers</h2>
-            <p class="mt-3 max-w-2xl text-slate-600">Each card shows the cheapest price we found next to the average price, so you can see the saving at a glance. Prices are shown in USD.</p>
+            <p class="kicker">Product discovery</p>
+            <h2>Explore deals</h2>
+            <p class="mt-3 text-slate-600">Compare each offer with the average reported by its source.</p>
           </div>
           <a href="/legal.html#affiliate-disclosure" class="shrink-0 text-sm font-semibold text-emerald-700 underline-offset-4 hover:underline">Read our affiliate disclosure</a>
         </div>
 
         <div class="mt-6 rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm leading-relaxed text-amber-900" role="note">
-          <strong class="font-semibold">Affiliate disclosure:</strong> Some links on this page are affiliate links. If you buy through them, we may earn a commission at no extra cost to you. Prices and availability can change. Always check the price on the seller&rsquo;s page before you buy.
+          <strong class="font-semibold">Affiliate disclosure:</strong> We may earn a commission on purchases through partner links at no extra cost to you. Check the final price with the seller.
         </div>
 
         <label class="mt-4 block text-sm font-semibold" for="offer-search">Search by product or category</label>
-        <input type="search" id="offer-search" class="mt-2 w-full rounded-xl border border-slate-300 p-3 sm:max-w-md" />
+        <input type="search" id="offer-search" placeholder="Search products or categories" disabled class="mt-2 w-full rounded-xl border border-slate-300 p-3 sm:max-w-md" />
         <p id="deals-note" class="mt-4 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm text-slate-600" role="status" hidden></p>
 
         <div id="deals-grid" class="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-3" aria-live="polite">
@@ -172,12 +112,27 @@
       </div>
     </section>
 
+    <section id="compare" class="scroll-mt-20">
+      <div class="mx-auto max-w-6xl px-4 py-12 sm:px-6 lg:px-8">
+        <p class="kicker">Price calculator</p>
+        <h2>Compare two offers</h2>
+        <p>Enter both totals in the same currency, including shipping and taxes. Prices stay on your device.</p>
+        <form id="price-compare">
+          <label>Offer A<input type="number" required min="0" step="0.01" inputmode="decimal" placeholder="0.00"></label>
+          <label>Offer B<input type="number" required min="0" step="0.01" inputmode="decimal" placeholder="0.00"></label>
+          <button type="submit">Compare</button>
+          <button type="reset">Clear</button>
+          <output aria-live="polite"></output>
+        </form>
+      </div>
+    </section>
+
     <!-- Services & Custom Orders -->
     <section id="services" class="scroll-mt-20 py-16 sm:py-20">
       <div class="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
         <div class="max-w-2xl">
           <p class="text-xs font-semibold uppercase tracking-widest text-emerald-700">Services &amp; custom orders</p>
-          <h2 class="mt-2 text-3xl font-extrabold tracking-tight text-slate-900 sm:text-4xl">Tell us what you need. We reply with a clear quote.</h2>
+          <h2 class="mt-2 text-3xl font-extrabold tracking-tight text-slate-900 sm:text-4xl">Request a custom quote</h2>
           <p class="mt-3 text-slate-600">Send a short brief. A person reviews it and replies with scope, timing, and price. Nothing is charged through this form.</p>
         </div>
 
@@ -280,17 +235,18 @@
       <div class="grid gap-10 md:grid-cols-4">
         <div class="md:col-span-2">
           <div class="flex items-center gap-2.5">
-            <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-emerald-500 text-lg font-black text-white" aria-hidden="true">C</span>
+            <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-emerald-500 text-lg font-black text-white" aria-hidden="true"><img src="/favicon.svg" width="32" height="32" alt="" /></span>
             <span class="text-base font-extrabold tracking-tight text-white">ClearDeal Hub</span>
           </div>
-          <p class="mt-4 max-w-md text-sm leading-relaxed text-slate-400">A unified hub for price-checked deals and custom digital solutions. We compare before we recommend, and a person reviews every order.</p>
+          <p class="mt-4 max-w-md text-sm leading-relaxed text-slate-400">One Foundation. Infinite Possibilities.</p>
           <p class="mt-4 max-w-md text-xs leading-relaxed text-slate-500">Affiliate disclosure: We may earn a commission from links on this site at no extra cost to you. See the <a href="/legal.html#affiliate-disclosure" class="underline underline-offset-2 hover:text-slate-300">Affiliate &amp; Ad Disclosure</a>.</p>
         </div>
 
         <div>
           <h2 class="text-sm font-semibold uppercase tracking-widest text-white">Explore</h2>
           <ul class="mt-4 space-y-2 text-sm">
-            <li><a href="#deals" class="transition hover:text-white">Best Deals</a></li>
+            <li><a href="#deals" class="transition hover:text-white">Deals</a></li>
+            <li><a href="#compare" class="transition hover:text-white">Compare</a></li>
             <li><a href="#services" class="transition hover:text-white">Services &amp; Custom Orders</a></li>
             <li><a href="/legal.html" class="transition hover:text-white">Legal Center</a></li>
           </ul>
@@ -306,6 +262,16 @@
           </ul>
         </div>
       </div>
+
+      <nav aria-label="StambhaOne social profiles" class="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3 text-sm text-white [&_a]:underline [&_a]:underline-offset-4 hover:[&_a]:text-amber-200">
+        <strong>Follow StambhaOne</strong>
+        <a href="https://www.youtube.com/@StambhaOne" target="_blank" rel="noopener noreferrer">YouTube</a>
+        <a href="https://www.facebook.com/stambhaone/" target="_blank" rel="noopener noreferrer">Facebook</a>
+        <a href="https://x.com/stambhaone" target="_blank" rel="noopener noreferrer">X</a>
+        <a href="https://www.pinterest.com/stambhaone/" target="_blank" rel="noopener noreferrer">Pinterest</a>
+        <a href="https://t.me/StambhaOne" target="_blank" rel="noopener noreferrer">Telegram channel</a>
+        <a href="https://t.me/StambhaOneBot" target="_blank" rel="noopener noreferrer">Telegram bot (offline)</a>
+      </nav>
 
       <div class="mt-10 flex flex-col gap-3 border-t border-slate-800 pt-6 text-xs text-slate-400 sm:flex-row sm:items-center sm:justify-between">
         <p>&copy; 2026 ClearDeal Hub. All rights reserved.</p>

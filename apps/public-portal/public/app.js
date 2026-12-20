@@ -83,6 +83,33 @@
   // Deals
   // ---------------------------------------------------------------------------
 
+  var compare = document.getElementById('price-compare');
+  if (compare) {
+    var result = compare.querySelector('output');
+    function clearResult() { result.value = ''; }
+    compare.addEventListener('reset', clearResult);
+    compare.addEventListener('input', clearResult);
+    compare.addEventListener('submit', function (event) {
+      event.preventDefault();
+      var prices = Array.from(compare.querySelectorAll('input'), function (input) {
+        return Math.round(input.valueAsNumber * 100);
+      });
+      if (!prices.every(Number.isSafeInteger)) {
+        result.value = 'Enter two valid prices.';
+        return;
+      }
+      var difference = Math.abs(prices[0] - prices[1]);
+      if (!difference) {
+        result.value = 'Both offers cost the same.';
+        return;
+      }
+      var cheaper = prices[0] < prices[1] ? 'A' : 'B';
+      var percent = difference / Math.max(prices[0], prices[1]) * 100;
+      result.value = 'Offer ' + cheaper + ' costs ' + (difference / 100).toFixed(2) +
+        ' less (' + (percent < 0.1 ? 'under 0.1' : percent.toFixed(1)) + '%).';
+    });
+  }
+
   var dealsGrid = document.getElementById('deals-grid');
   var dealsNote = document.getElementById('deals-note');
 
@@ -100,7 +127,7 @@
   function dealCardHtml(deal) {
     var cheapest = Number(deal.cheapest_price);
     var average = Number(deal.avg_price);
-    var hasCheapest = Number.isFinite(cheapest);
+    var hasCheapest = deal.cheapest_price != null && Number.isFinite(cheapest);
     var hasAverage = Number.isFinite(average) && average > 0;
     var saving = hasCheapest && hasAverage ? Math.max(average - cheapest, 0) : 0;
     var savingPct = hasAverage && saving > 0 ? Math.round((saving / average) * 100) : 0;
@@ -113,7 +140,7 @@
     var disclosure = deal.disclosure_text ? String(deal.disclosure_text) : DEFAULT_DISCLOSURE;
 
     var averageLine = hasAverage
-      ? '<p class="mt-0.5 text-xs text-slate-500">Avg. price <span class="line-through">' +
+      ? '<p class="mt-0.5 text-xs text-slate-500">Average price <span>' +
         formatPrice(average, deal.currency) +
         '</span>' +
         (saving > 0 ? ' &middot; save ' + formatPrice(saving, deal.currency) : '') +
@@ -138,9 +165,6 @@
       '</span>' +
       savingBadge +
       '</div>' +
-      '<div class="mt-4 flex h-24 items-center justify-center rounded-xl bg-linear-to-br from-emerald-50 via-sky-50 to-indigo-50 text-5xl" aria-hidden="true">' +
-      icon +
-      '</div>' +
       '<h3 class="mt-4 text-base font-semibold leading-snug text-slate-900">' +
       escapeHtml(deal.product_name) +
       '</h3>' +
@@ -150,7 +174,7 @@
       '<div class="mt-4 flex-1 border-t border-slate-100 pt-4">' +
       '<p class="text-xs text-slate-500">Cheapest price</p>' +
       '<p class="text-2xl font-extrabold tracking-tight text-slate-900">' +
-      formatPrice(cheapest, deal.currency) +
+      (hasCheapest ? formatPrice(cheapest, deal.currency) : 'Unavailable') +
       '</p>' +
       averageLine +
       '</div>' +
@@ -207,10 +231,11 @@
       deals = data.deals;
     } catch (error) {
       renderDeals([]);
-      setDealsNote('Deals are unavailable. Refresh to retry.');
+      setDealsNote('Offers could not load. Refresh to retry or compare your own prices below.');
       return;
     }
     inventory = deals;
+    if (search) search.disabled = !inventory.length;
     filterOffers();
     inventory.forEach(function (item) {
       if (item.observed && visit) fetch(API_BASE+'/api/views',{

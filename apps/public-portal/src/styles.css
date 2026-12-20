@@ -17,3 +17,57 @@
     display: none !important;
   }
 }
+
+@theme {
+  --color-emerald-50: #fcf7ec;
+  --color-emerald-100: #f6e8cb;
+  --color-emerald-200: #edd6ab;
+  --color-emerald-300: #e1b972;
+  --color-emerald-500: #966521;
+  --color-emerald-600: #182d46;
+  --color-emerald-700: #80541c;
+  --color-emerald-800: #674519;
+  --color-slate-900: #091322;
+}
+header { background:#091322; border-color:#ffffff21; color:#faf4e7 }
+.wordmark { font-size:1.3rem; font-weight:750; letter-spacing:-.05em }
+.wordmark span, header nav[aria-label=Main] a:hover {color:#e1b972}
+header nav[aria-label=Main],header #menu-toggle{color:#faf4e7}
+header #menu-toggle {border-color:#ffffff55}
+header #menu-toggle:hover {background:#253851}
+header nav[aria-label=Main] a:last-child,.actions a:first-child,#price-compare button[type=submit]{
+  background:#e1b972;color:#091322;border-radius:8px;font-weight:700
+}
+header nav[aria-label=Main] a:last-child:hover,.actions a:first-child:hover,#price-compare button[type=submit]:hover{background:#f6dba5;color:#091322}
+.intro,#compare {background:radial-gradient(ellipse at 75% 46%,#203754,transparent 53%),#091322;color:#faf4e7}
+.intro>div{grid-template-columns:1.1fr 1fr;padding-block:clamp(2.5rem,5vw,5rem)}
+.kicker {display:flex;align-items:center;gap:12px;text-transform:uppercase;letter-spacing:.18em;font-size:.75rem;font-weight:700;color:#80541c}
+.kicker:before{content:"";width:32px;height:1px;background:currentColor}
+.intro .kicker,#compare .kicker,.intro em {color:#e1b972}
+.intro h1 {font:normal clamp(3.25rem,6.35vw,5.25rem)/1.01 Georgia,serif;letter-spacing:-.05em;margin:22px 0}
+.summary,#compare h2+p {color:#c4cfde;line-height:1.65}
+.summary{max-width:460px;font-size:clamp(1rem,1.5vw,1.125rem)}
+.actions{display:flex;gap:12px;margin-top:30px;flex-wrap:wrap}
+.actions a,#price-compare button {padding:14px 21px;font-size:.9rem;font-weight:600;border-radius:8px;cursor:pointer}
+.actions a+a {box-shadow:inset 0 0 0 1px #ffffff55}
+.actions a+a:hover {background:#ffffff12}
+.actions span {margin-left:8px}
+#deals {background:#faf8f3;padding-block:3.4rem}
+main section:is(#deals,#services,#compare) h2 {font:normal clamp(2.1rem,4vw,3.1rem)/1.12 Georgia,serif;letter-spacing:-.04em;margin:12px 0}
+#offer-search {background:white;max-width:100%}
+#deals [role=note]{background:transparent;border:none;padding:0;color:#635639;margin-top:1rem}
+#price-compare {display:flex;gap:16px;align-items:end;flex-wrap:wrap;margin-top:24px}
+#price-compare label {flex:1 1 180px;font-size:.875rem;font-weight:600}
+#price-compare input {display:block;background:white;color:#091322;padding:13px;border-radius:8px;width:100%;margin-top:6px;font-size:1rem}
+#price-compare output {flex-basis:100%;color:#ffe2ac;font-size:1.15rem}
+#price-compare button[type=reset]{text-decoration:underline;text-underline-offset:4px}
+:focus-visible{outline:3px solid #bc862e;outline-offset:3px}
+@media(max-width:767px){
+ .intro>div{grid-template-columns:1fr;padding-block:42px 18px}
+ .intro img{width:min(84%,325px);margin:16px auto 0}
+ .actions a{padding:13px 12px;font-size:.84rem}
+ .actions{gap:8px}
+ .wordmark{font-size:1.12rem}
+ #price-compare label{flex-basis:43%;min-width:0}
+}
+@media(prefers-reduced-motion:reduce){html.scroll-smooth{scroll-behavior:auto}*{animation:none!important;transition:none!important}}

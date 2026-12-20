@@ -47,3 +47,15 @@
 - [x] Final isolated tsx scripts/safety.ts exit 0 outside sandbox. All six migrations applied over a seeded synthetic baseline in Miniflare D1. Existing rows retained, unversioned approval denied, production HQ denied, manual agent excluded from stale alerts and watchdog recovery checked. D1 rejected PRAGMA integrity_check with SQLITE_AUTH. Used separate in-memory Node SQLite for full schema integrity and D1 for foreign_key_check plus receipt-to-approved-payload consistency. Deliberately injected transaction failure logs a generic Request failed line.
 - [x] No new cloud resources, owner data, credentials, posts, transactions or pushes. Existing Pages settings and resource identities retained.
 - [ ] No live configuration validation, remote migration, backup restoration, pilot, actual earnings or production release. Local-only identity, provider, transport, catalog and service limits remain. See RELEASE_CHECKLIST.md for authorization, staging and rollback prerequisites.
+## StambhaOne public links
+
+Local homepage and Legal Center use ClearDeal Hub by StambhaOne and link to YouTube, Facebook and X. Public portal build, generated HTML checks for both pages and git diff whitespace checks passed. No deployment. Cloudflare Pages listed only an unrelated education site and the configured Worker serves an API. Confirm the storefront URL before adding backlinks. Public Telegram bot and other unverified profiles excluded.
+
+Pinterest Business onboarding completed. Verified @stambhaone branding and YouTube link in the signed-in profile. Added Pinterest to both local footers. Rebuild and both generated Pinterest link checks passed. No deployment.
+Telegram public channel and bot registered and public previews checked. Both local footers rebuilt and both Telegram links verified in each output. No bot backend, production deployment or private approval changes.
+
+## Order 010 - StambhaOne public portal
+- Local redesign completed with ClearDeal Hub as shopping section, responsive SVG artwork, metadata, social links, disclosures, offer discovery and a client-only two-price calculator. Existing inquiry consent and human review remain in place.
+- Passed portal build, node --check public/app.js, node scripts/test-portal.mjs (synthetic data only), typecheck and git diff --check. Safety suite passed outside sandbox after Miniflare initialization failed inside it.
+- Browser checks at 1440 and 390 CSS px, mobile menu open/close, Legal Center, empty inquiry validation, 100 vs 80, equal totals and reset passed. No real inquiry submitted.
+- Public API returned an empty deals list directly. Local browser showed fetch fallback. Confirm allowed storefront origin and live inquiry connectivity before launch. No production changes. Deployment requires founder approval.
