@@ -645,6 +645,7 @@
         return e.id + (e.enabled ? ' enabled (' + e.runs + '/' + e.cap + ' scans today)' : ' disabled');
       }).join(' | ');
       state.agents = (results[0] && results[0].agents) || [];
+      state.missions = results[0].missions;
       state.approvals = (results[1] && results[1].approvals) || [];
       state.orders = (results[2] && results[2].orders) || [];
       state.deadLetters = (results[3] && results[3].dead_letters) || [];
@@ -676,6 +677,28 @@
 
   function renderHealth() {
     if (!healthSummary || !agentsGrid) return;
+    var panel = document.getElementById('mission-summary');
+    var report = state.missions;
+    panel.hidden = !report;
+    if (report) {
+      var rows = document.getElementById('mission-rows');
+      rows.replaceChildren();
+      Object.keys(report.plans).forEach(function (key) {
+        var engine = 'prep:' + key;
+        var task = report.recent.find(function (row) { return row.engine === engine; });
+        var usage = report.usage.find(function (row) { return row.engine === engine; });
+        var row = document.createElement('details');
+        var title = document.createElement('summary');
+        title.textContent = key + ' · ' + (task ? task.state : 'Waiting') + ' · ' +
+          (usage ? usage.runs : 0) + '/' + report.plans[key].cap + ' daily attempts';
+        row.append(title);
+        var details = document.createElement('p');
+        details.className = 'break-all text-slate-400';
+        details.textContent = task ? task.id + ' · ' + (task.outcome || 'No output yet') : 'No scheduled run yet';
+        row.append(details);
+        rows.append(row);
+      });
+    }
     var agents = state.agents;
     var counts = { GREEN: 0, YELLOW: 0, RED: 0, open: 0 };
     agents.forEach(function (agent) {
@@ -892,7 +915,8 @@
       renderApprovals();
       updateUpdatedAt();
       if (!DEMO) await loadAll();
-      showToast(decision === 'APPROVE' ? (DEMO ? 'Demo approval.' : 'Approved. See delivery status in HQ.') : 'Rejected.', 'success');
+        var approvalMessage = id.startsWith('editorial:') ? 'Editorial review recorded. Nothing published.' : 'Approved. See delivery status in HQ.';
+        showToast(decision === 'APPROVE' ? (DEMO ? 'Demo approval.' : approvalMessage) : 'Rejected.', 'success');
     } catch (error) {
       if (error.status === 401) {
         lock('Your session is locked. Enter the admin secret again.');
@@ -1167,6 +1191,7 @@
       .then(function (data) {
         state.healthStatus = data.status;
         state.agents = (data && data.agents) || [];
+          state.missions = data.missions;
         state.updatedAt = new Date().toISOString();
         renderHealth();
         updateUpdatedAt();

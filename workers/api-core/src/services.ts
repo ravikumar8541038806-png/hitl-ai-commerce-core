@@ -29,6 +29,11 @@ export async function services(env:Env,request:Request,path:string) {
   const {order,status}=input.data;
   if (typeof order!=='string') return errorJson('Lead required.',400);
   if (path==='/api/hq/fulfillment') {
+    // A quote receipt alone is insufficient. These are owner attestations in the test-only desk.
+    if (status==='FULFILLED' && (input.data.proofApproved!==true ||
+        input.data.paymentVerified!==true || input.data.filesReceived!==true)) {
+      return errorJson('Confirm proof approval, payment and file receipt.',409);
+    }
     const transitions = new Map([['FULFILLED','APPROVED'],['CLOSED','FULFILLED'],['CANCELLED','APPROVED']]);
     if (typeof status!=='string'||!transitions.has(status)) return errorJson('Invalid transition.',400);
     const [changed]=await db.batch([

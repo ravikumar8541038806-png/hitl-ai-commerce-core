@@ -10,6 +10,7 @@
     "core"
   ],
   "scripts": {
+    "preview:campaign": "tsx scripts/preview-campaign.ts",
     "typecheck": "tsc -p core/tsconfig.json && tsc -p workers/api-core/tsconfig.json && tsc -p agents/tsconfig.json",
     "test:safety": "tsx scripts/safety.ts",
     "test:dry-run": "tsx scripts/dry-run.ts"

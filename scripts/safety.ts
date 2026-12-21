@@ -9,6 +9,8 @@ import {observe,type Offer} from '../workers/api-core/src/offers';
 import {executeScan} from '../workers/api-core/src/handlers/deal-arbitrage';
 import {enqueue,claim,finish,dispatch} from '../workers/api-core/src/orchestrator';
 import {score,modelAllowed} from '../core/framework';
+import {canPrepare,runMissionTick,missionReport} from '../workers/api-core/src/missions';
+import {decideApproval} from '../workers/api-core/src/db';
 import worker from '../workers/api-core/src/index';
 import {createD1ApprovalQueueStore} from '../workers/api-core/src/adapters/deal-arbitrage';
 import {buildDealDraft, findDealCandidates} from '../agents/04_deal_arbitrage';
@@ -42,6 +44,49 @@ try {
   const decide = (id:string,decision='APPROVE') => call('hq/approvals/'+id+'/decide',{decision},auth);
   const offers = async () => (await (await call('deals')).json()).deals;
   const get = (sql:string) => DB.prepare(sql).first();
+  {
+    const secret = crypto.randomUUID();
+    const config = {...env, PUBLIC_BOT_ENABLED:'true', PUBLIC_BOT_WEBHOOK_SECRET:secret};
+    const message = {from:{id:71,is_bot:false},chat:{id:71,type:'private'},text:'/start',date:Math.floor(Date.now()/1000)};
+    const update = {update_id:11, message};
+    const post = (body:unknown, key=secret, overrides={}) => api.fetch(new Request('https://worker.test/api/webhooks/telegram-public',{
+      method:'POST',headers:{'X-Telegram-Bot-Api-Secret-Token':key},body:JSON.stringify(body)
+    }),{...config,...overrides});
+    assert.equal((await call('webhooks/telegram-public',update)).status,404);
+    assert.equal((await call('webhooks/telegram-public')).status,405);
+    assert.equal((await post(update,env.TELEGRAM_WEBHOOK_SECRET)).status,401);
+    assert.equal((await post(update,secret,{TELEGRAM_WEBHOOK_SECRET:secret})).status,404);
+    assert.equal((await post({text:'x'.repeat(13000)})).status,400);
+    assert.deepEqual(await (await post(update,secret,{GLOBAL_PAUSE:'true'})).json(),{ok:true});
+    for(const data of [{text:'/approve'}, {text:'personal message'}, {text:'/start@OtherBot'},
+      {date:message.date-180},{chat:{...message.chat,type:'group'}},{chat:{...message.chat,id:72}},
+      {from:{id:71,is_bot:true}}]){
+      assert.deepEqual(await (await post({...update,message:{...message,...data}})).json(),{ok:true});
+    }
+    assert.deepEqual(await (await post({update_id:11,callback_query:{data:'APPROVE'}})).json(),{ok:true});
+    const pair = await Promise.all([post(update),post(update)]);
+    const results = await Promise.all(pair.map(r=>r.json()));
+    assert.equal(results.filter(r=>r.method==='sendMessage').length,1);
+    const menu = results.find(r=>r.method==='sendMessage');
+    assert.equal(menu.chat_id,71);
+    assert.equal(menu.reply_markup.inline_keyboard[0][0].url,'https://stambhaone.pages.dev/#deals');
+    let seq = 12;
+    for(const text of ['/help','/deals','/compare','/services','/channel','/privacy@StambhaOneBot']){
+      const reply = await (await post({update_id:seq++,message:{...message,text}})).json();
+      assert.equal(reply.method,'sendMessage');
+      assert.ok(!JSON.stringify(reply).includes(secret));
+    }
+    // Freeze the clock so the rate test cannot cross a minute boundary.
+    const originalNow = Date.now;
+    try {
+      Date.now = () => message.date * 1000;
+      for(let n=0;n<11;n++) {
+        const response = await (await post({update_id:seq++,message:{...message,chat:{id:99,type:'private'},from:{id:99,is_bot:false}}})).json();
+        assert.equal(response.method,n<10?'sendMessage':undefined);
+      }
+    } finally { Date.now = originalNow; }
+    console.log('Public Telegram commands, isolation, replay, pause and throttling passed');
+  }
   assert.equal((await call('hq/orders',undefined,{'x-admin-secret':crypto.randomUUID()})).status,401);
   assert.deepEqual(await (await call('health')).json(),{status:'ok'});
   assert.ok(await get("SELECT 1 FROM deals WHERE id='legacy'"));
@@ -115,21 +160,38 @@ try {
     quotesSent.push(payload);
     return {key,destination,receipt:crypto.randomUUID()};
   }};
-  const order=(await (await call('orders',{...lead,consent:true})).json()).order.id;
-  const quote={order,qualified:true,scope:'Layout review',terms:'One revision',days:5,minor:3500,currency:'INR',ownerContact:'owner@local.test'};
+  const order=(await (await call('orders',{...lead,service_type:'Design & Content',request_details:'Promo Starter',consent:true})).json()).order.id;
+  const inbox = await call('hq/orders',undefined,auth);
+  assert.equal(inbox.status,200);
+  const received = (await inbox.json()).orders.find((row:{id:string})=>row.id===order);
+  assert.equal(received.contact,lead.contact);
+  assert.equal(received.request_details,'Promo Starter');
+  const quote={order,qualified:true,scope:'Promo Starter video and two designs',terms:'One revision',days:5,minor:149900,currency:'INR',ownerContact:'owner@local.test'};
   assert.equal((await call('hq/quotes',{...quote,days:-1},auth)).status,400);
   const draft=await (await call('hq/quotes',quote,auth)).json();
   assert.ok(draft.id,draft.error);
   assert.equal(await mockQuote(env,draft.id,quotePort),false);
-  const revision=await (await call('hq/quotes',{...quote,days:6},auth)).json();
+  const revision=await (await call('hq/quotes',{...quote,days:3},auth)).json();
+  assert.equal(revision.draft.metadata.order,order);
+  assert.equal(revision.draft.metadata.minor,149900);
+  assert.equal(revision.draft.metadata.days,3);
   assert.equal((await decide(draft.id)).status,409);
   assert.equal((await decide(revision.id)).status,200);
-  const fulfill=()=>call('hq/fulfillment',{order,status:'FULFILLED'},auth);
+  const confirmations={proofApproved:true,paymentVerified:true,filesReceived:true};
+  const fulfill=(checks:Record<string,boolean>=confirmations)=>call('hq/fulfillment',{order,status:'FULFILLED',...checks},auth);
   assert.equal((await fulfill()).status,409);
   assert.ok(await mockQuote(env,revision.id,quotePort));
   assert.equal(quotesSent.at(-1),JSON.stringify(revision.draft));
   assert.equal(await mockQuote(env,revision.id,quotePort),false);
+  assert.equal((await fulfill({})).status,409);
+  assert.equal((await fulfill({...confirmations,paymentVerified:false})).status,409);
+  assert.equal(await DB.prepare('SELECT status FROM orders_leads WHERE id=?').bind(order).first('status'),'APPROVED');
+  console.log('No-payment rehearsal passed through founder review and mock quote. Fulfillment blocked without settlement.');
+  for (const key of Object.keys(confirmations))
+    assert.equal((await fulfill({...confirmations,[key]:false})).status,409);
   assert.equal((await fulfill()).status,200);
+  assert.equal((await fulfill()).status,409);
+  assert.equal((await call('hq/fulfillment',{order,status:'CLOSED'},auth)).status,200);
   assert.equal((await call('hq/products',{title:'Test checklist'},auth)).status,400);
   assert.equal((await call('hq/products',{title:'Test checklist',content:'Review source, price and expiry',rights:'test-original',support:'owner review'},auth)).status,201);
   assert.equal((await get('SELECT status FROM product_drafts'))?.status,'DRAFT');
@@ -176,6 +238,60 @@ try {
   await enqueue(env,'budget',10);
   await DB.prepare('UPDATE usage_day SET runs=48').run();
   assert.equal(await claim(env,'budget'),null);
+  {
+    const prep = {...env, MISSION_PREP_ENABLED:'true'};
+    const production = {...prep, STAGE:'production' as const};
+    assert.equal(canPrepare(env),false);
+    assert.equal(canPrepare(production),false);
+    const grant = {...production,MISSION_PREP_AUTHORIZATION:'internal-v1:approval_014:1800000000:1800003600'};
+    assert.equal(canPrepare(grant,1800000100000),true);
+    assert.equal(canPrepare(grant,1800003600000),false);
+    assert.equal(canPrepare({...grant,GLOBAL_PAUSE:'true'},1800000100000),false);
+    assert.equal((await call('hq/missions')).status,401);
+    await runMissionTick(production);
+    assert.equal((await missionReport(prep)).recent.length,0);
+    await runMissionTick(prep);
+    assert.equal((await missionReport(prep)).recent.filter(t=>t.state==='READY').length,4);
+    assert.equal((await missionReport(prep)).review.length,0);
+    await DB.prepare("UPDATE usage_day SET runs=0").run();
+    await DB.prepare("INSERT INTO orders_leads(id,customer_name,contact,service_type,consent_at,consent_version) VALUES ('review-fit','Synthetic','private@example.test','B2B Automation',CURRENT_TIMESTAMP,'inquiry-v1'),('no-consent','Synthetic','private@example.test','B2B Automation',NULL,NULL)").run();
+    await DB.prepare("CREATE TRIGGER fail_prep BEFORE UPDATE OF state ON tasks WHEN NEW.engine='prep:DIGITAL_PRODUCTS' AND NEW.state='DONE' BEGIN SELECT RAISE(ABORT,'injected'); END").run();
+    await Promise.all([runMissionTick(prep),runMissionTick(prep)]);
+    const report = await missionReport(prep);
+    assert.equal(report.recent.filter(t=>t.state==='DONE').length,3);
+    assert.equal(report.review.length,6);
+    assert.equal(report.usage.filter(r=>String(r.engine).startsWith('prep:')).every(r=>r.runs===1),true);
+    assert.match(JSON.stringify(report),/review-fit/);
+    assert.doesNotMatch(JSON.stringify(report),/private@example|no-consent/);
+    const retry = "SELECT * FROM tasks WHERE engine='prep:DIGITAL_PRODUCTS'";
+    assert.equal((await get(retry))?.outcome,'PREP_FAILED');
+    await runMissionTick(prep);
+    assert.equal((await get(retry))?.attempts,1);
+    for (let i=0;i<2;i++) {
+      await DB.prepare("UPDATE tasks SET due=0 WHERE engine='prep:DIGITAL_PRODUCTS'").run();
+      await runMissionTick(prep);
+    }
+    assert.equal((await get(retry))?.state,'FAILED');
+    await DB.prepare('DROP TRIGGER fail_prep').run();
+    await DB.prepare("UPDATE tasks SET state='RUNNING',lease='abandoned',lease_until=0,due=0,attempts=1 WHERE engine='prep:DIGITAL_PRODUCTS'").run();
+    await runMissionTick(prep);
+    assert.equal((await get(retry))?.state,'DONE');
+    assert.match(String((await get(retry))?.outcome),/REVIEW_RIGHTS_AND_TERMS/);
+    await runMissionTick(prep);
+    assert.equal((await missionReport(prep)).review.length,6);
+    assert.ok((await missionReport(prep)).recent.every(t=>/^prep:[A-Z0-9_]+:\d+$/.test(String(t.id))));
+    const post = 'editorial:v1:instagram';
+    assert.equal((await decideApproval(production,post,'APPROVED','HQ')).updated,false);
+    assert.equal((await decideApproval(prep,post,'APPROVED','TELEGRAM')).updated,false);
+    const hq = (path:string,method='GET')=>api.fetch(new Request('https://worker.test/api/hq/'+path,{
+      method,headers:auth,body:method==='POST'?JSON.stringify({decision:'APPROVE'}):undefined
+    }),prep);
+    assert.equal((await (await hq('missions')).json()).externalPublishing,false);
+    assert.equal((await hq('approvals/'+encodeURIComponent(post)+'/decide','POST')).status,200);
+    assert.equal((await decideApproval(prep,post,'APPROVED','HQ')).updated,false);
+    assert.equal(await get("SELECT 1 FROM execution_outbox WHERE approval_id LIKE 'editorial:%'"),null);
+    console.log('Mission authorization, concurrency, caps, retry exhaustion, lead isolation and Instagram review passed');
+  }
   const now = Math.floor(Date.now()/1000);
   const offer:Offer = {product:'book',merchant:'shop',name:'Reading guide',category:'Books',
     priceMinor:15000,referenceMinor:20000,currency:'INR',referenceCurrency:'INR',method:'partner-average',

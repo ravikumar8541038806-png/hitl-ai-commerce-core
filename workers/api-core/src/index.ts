@@ -19,6 +19,8 @@ import {
 } from './handlers/hq';
 import { handleCreateOrder } from './handlers/orders';
 import { handleTelegramWebhook } from './handlers/telegram-webhook';
+import { handlePublicTelegram } from './handlers/public-telegram';
+import {missionReport} from './missions';
 import { errorJson, json, readJsonBody, requireAdmin, rateLimited, methodNotAllowed, preflightResponse } from './http';
 import { tick } from './orchestrator';
 
@@ -63,6 +65,7 @@ async function handleRequest(request: Request, env: Env): Promise<Response> {
       if (denied) return denied;
     }
     if (path === '/api/health') return method === 'GET' ? json({status:'ok'}) : methodNotAllowed(['GET']);
+    if (path === '/api/hq/missions') return method === 'GET' ? json(await missionReport(env)) : methodNotAllowed(['GET']);
     if (path === '/api/hq/health') {
       if (method !== 'GET') return methodNotAllowed(['GET']);
       return await handleHealth(env);
@@ -135,6 +138,11 @@ async function handleRequest(request: Request, env: Env): Promise<Response> {
       const agentId = safeDecode(agentMatch[1]);
       if (agentId === null || agentId.length === 0) return errorJson('Invalid agent id.', 400);
       return await handleAgentAction(request, env, agentId, agentMatch[2] as 'reset' | 'pause');
+    }
+
+    if (path === '/api/webhooks/telegram-public') {
+      if (method !== 'POST') return methodNotAllowed(['POST']);
+      return await handlePublicTelegram(request, env);
     }
 
     if (path === '/api/webhooks/telegram') {

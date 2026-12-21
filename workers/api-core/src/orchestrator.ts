@@ -2,6 +2,7 @@ import {requirements} from '../../../core/research';
 import type {Env} from './env';
 import { agents, engines, type Task } from '../../../core/framework';
 import {runWatchdogRadar} from './watchdog';
+import {runMissionTick} from './missions';
 
 const dailyCap = 48;
 const scanAgent = '04_deal_arbitrage';
@@ -31,12 +32,12 @@ export async function claim(env:Env, requested:string|null=null):Promise<Task|nu
   const db = env.DB;
   await db.batch([
     db.prepare(`UPDATE tasks SET state=CASE WHEN attempts>=3 THEN 'FAILED' ELSE 'READY' END,
-      outcome='LEASE_EXPIRED',lease=NULL WHERE state='RUNNING' AND lease_until<=unixepoch()`),
+      outcome='LEASE_EXPIRED',lease=NULL WHERE engine='AFFILIATE' AND state='RUNNING' AND lease_until<=unixepoch()`),
     db.prepare(`UPDATE tasks SET state='RUNNING',lease=?,lease_until=unixepoch()+900,attempts=attempts+1
       WHERE id=(SELECT id FROM tasks WHERE state='READY' AND attempts<3 AND due<=unixepoch()
         AND engine='AFFILIATE' AND agent=? AND input_ref='configured_feed' AND (? IS NULL OR id=?)
         ORDER BY priority DESC,due,id LIMIT 1)
-      AND NOT EXISTS(SELECT 1 FROM tasks WHERE state='RUNNING')
+      AND NOT EXISTS(SELECT 1 FROM tasks WHERE state='RUNNING' AND engine='AFFILIATE')
       AND NOT EXISTS(SELECT 1 FROM agents_health WHERE agent_id=? AND circuit_state='OPEN')
       AND (SELECT coalesce(sum(runs),0) FROM usage_day WHERE day=date('now'))<?`)
       .bind(lease,scanAgent,requested,requested,scanAgent,dailyCap),
@@ -49,7 +50,7 @@ export async function finish(env:Env,t:Task,success:boolean,retryable:boolean) {
   const state = success?'DONE':retryable && t.attempts<3?'READY':'FAILED';
   return env.DB.prepare(`UPDATE tasks SET state=?,outcome=?,lease=NULL,lease_until=NULL,
     due=unixepoch()+?,finished_at=CASE WHEN ?<>'READY' THEN CURRENT_TIMESTAMP END
-    WHERE id=? AND lease=? AND state='RUNNING'`)
+    WHERE id=? AND lease=? AND state='RUNNING' AND lease_until>unixepoch()`)
     .bind(state,success?'SUCCESS':'ERROR',60*2**t.attempts,state,t.id,t.lease).run();
 }
 export async function dispatch(env:Env,run:(t:Task)=>Promise<Response>,id:string|null=null) {
@@ -57,7 +58,7 @@ export async function dispatch(env:Env,run:(t:Task)=>Promise<Response>,id:string
   if (!task) return null;
   try {
     const response = await run(task);
-    await finish(env,task,response.ok,response.status===502);
+    await finish(env,task,response.ok,[408,429,500,502,503,504].includes(response.status));
     return response;
   } catch (err) {
     await finish(env,task,false,true);
@@ -66,6 +67,8 @@ export async function dispatch(env:Env,run:(t:Task)=>Promise<Response>,id:string
 }
 export async function tick(env:Env,run:(t:Task)=>Promise<Response>) {
   const health = await runWatchdogRadar(env);
+  try { await runMissionTick(env); }
+  catch { console.error('Mission schedule unavailable'); }
   const interval = Number(env.SCAN_INTERVAL_MINUTES);
   if (enabled(env) && env.DEAL_FEED_URL && Number.isInteger(interval) && interval>=30 && interval<=1440) {
     await enqueue(env,'scheduled:'+Math.floor(Date.now()/(interval*60000)),1);

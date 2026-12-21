@@ -251,6 +251,15 @@
   // ---------------------------------------------------------------------------
 
   var form = document.getElementById('order-form');
+  var starter = document.getElementById('starter-quote');
+  if (starter && form) {
+    starter.addEventListener('click', function () {
+      if (!form.service_type.value) form.service_type.value = 'Design & Content';
+      if (form.service_type.value === 'Design & Content' && !form.request_details.value) {
+        form.request_details.value = 'Promo Starter — My offer and preferred date: ';
+      }
+    });
+  }
   if (form) {
     var submitButton = document.getElementById('order-submit');
     var submitLabel = document.getElementById('order-submit-label');

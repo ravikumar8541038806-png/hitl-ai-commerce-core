@@ -69,3 +69,64 @@ Telegram public channel and bot registered and public previews checked. Both loc
 - Created Git-integrated Pages project https://stambhaone.pages.dev on main. Initial b495291 storefront loaded. Commit 7235cda automatically deployed Pages 2be13fb9 and Worker 9a7b3404 at 100% traffic. This supersedes the pending release note above.
 - Live browser verified homepage, images, calculator (120 vs 90), Legal Center and empty published inventory. Production-origin OPTIONS /api/orders returned 204 with exact allow-origin. No live order or payment. Cache and CSP confirmed on JS and CSS. Direct CLI homepage and discovery.svg checks reset despite successful browser loads.
 - Update and revert instructions in docs/STAMBHAONE_UPDATES.md. Social profile backlink updates remain separate.
+Order 012 completed for six profiles. Verification scope and Telegram preview limitation recorded in STAMBHAONE_ACCOUNTS.md. No deployment or bot automation changes.
+
+## Order 013 - public Telegram backend
+- Implemented POST /api/webhooks/telegram-public, disabled by default. Dedicated secret, direct human messages only, fixed command replies, 90-second freshness check, duplicate suppression and 10 valid attempts per chat per minute. Uses existing temporary D1 counters. No raw user messages saved by handler. No changes to private approvals.
+- Typecheck and full isolated Miniflare safety suite passed. Registration script syntax and three offline mocks passed (wrong identity, conflicting URL, correct registration). No actual Telegram delivery tested.
+- Pending explicit production approval. Deploy through main, configure a distinct random PUBLIC_BOT_WEBHOOK_SECRET (32-256 URL-safe characters) as an encrypted Worker secret and PUBLIC_BOT_ENABLED=true in the Worker configuration. Ensure request_limits migration exists. Never reuse private credentials. From a trusted local PowerShell session run ./scripts/register-public-bot.ps1 with masked inputs. No tokens in Git or chat. Test all commands in a private chat and verify replies before updating offline labels. Disable the public flag to stop replies. No fulfillment, purchases or broadcasts.
+
+## Order 014 - commercial launch foundation
+- Added opt-in D1 preparation for four missions on the existing Worker cron, per-slot idempotency, lease recovery, transient retries, shared and per-mission daily limits, zero paid budget, HQ monitoring and an expiring production preparation gate. No deployment or schema migration. Reference docs/COMMERCIAL_LAUNCH.md.
+- Added six first-party channel drafts and reviewed-only HQ decisions. No live publishing transport. Instagram Business conversion, logo, category and bio confirmed. Website social links edited locally. Clickable Instagram link requires mobile.
+- Isolated D1 recovery tests exposed fractional time-slot IDs. Corrected SQLite integer division, then reran safety suite successfully. Three logged product failures are deliberate trigger injections. Verified consent isolation, concurrent ticks, daily caps, retry exhaustion, expired lease recovery and Instagram approval with no delivery record. Typecheck, dry run, portal fixture tests, both builds, admin JS syntax and campaign preview passed. Admin dashboard was build-tested only.
+- Pending production authorization, secure live owner review, provider selection and publishing credentials. No revenue, contact, delivery or payment claimed. Existing Order 013 changes preserved.
+
+## Order 015 | Promo Starter | Local founder review
+- Proposed INR 1,499 solo pilot. See launch-015/START.md, ORDERS.md and CAMPAIGN.md. StambhaOne-Launch-015.zip contains 15 reviewed kit files. Two fictional samples and a house ad rendered with scripts/starter.py.
+- Portal #starter uses existing consent-based Design & Content inquiry. Local portal build and fixture tests passed including preservation of existing inputs and unchecked consent. Six portfolio assets copied to dist.
+- FFprobe and FFmpeg decode checked three 1080x1920 H.264 videos, each 360 frames and 15 seconds. Reviewed three frames each. Pillow verified six PNGs and dimensions. ZIP integrity passed. Export times 10.83, 11.42 and 9.07 seconds per set. Client labour unmeasured.
+- Pending founder price, slot, invoicing, terms, payment and release approvals. Verify private inbox and delivery, live protected inquiry retrieval and mobile layout before respective launches. Affiliate shortlist only. No customer transaction, send, deployment, application or spend.
+
+## Consolidated launch decision | #013 + #014 + #015
+**Private pilot only. Hold production.** This decision supersedes earlier campaign timing. No deployment, public upload, publishing, spend or verified revenue in this execution. Do not push main while auto-deployment is linked.
+
+### One sellable service
+Promo Starter at proposed INR 1,499 total. One 15-second vertical silent promo, matching feed and Story PNGs, one revision. First proof target three business days after acceptance and complete assets. Reserve four hours for one pilot at a time. No real client turnaround measured. Hindi voice is a private quality demonstration only until usage rights and pronunciation are cleared. Existing silent scope and public listing unchanged.
+
+### Execution evidence
+1. #013 public bot remains optional and disabled. #014 scheduling remains preparation-only. No customer files or payment instructions through Telegram. Reused authenticated review, consent and quote paths. Production service execution remains locked.
+2. #015 [Hindi proof](launch-015/Ember-Hindi.mp4) uses three Swara Hindi synthetic speech takes generated online from fictional copy only, original synthesized accompaniment and burnt-in English translations. [Frame review](launch-015/narrated.jpg) checked all three scenes. FFprobe confirmed H.264 1080x1920 and AAC, both 15 seconds. Full FFmpeg decode returned zero. Human listening and mobile review pending.
+3. Strengthened test-only fulfillment to require owner confirmation of customer proof approval, verified settlement and file receipt. Typecheck, portal fixtures and isolated Miniflare safety suite passed including consent, revised INR 1,499 quote, rejection of stale and premature approvals, exact mock quote delivery, missing confirmations, duplicate fulfillment and closure. Three injected mission failures exercise retries. Confirmations are manual assertions, not payment or delivery integrations.
+4. [Private sample handoff](launch-015/Ember-review.zip) extracted into a temporary recipient directory. All three files matched originals byte for byte. ZIP SHA256 2b63283d941189bc0643fbcb924e76917d32e4c65e3a9aad46d939e40317d9fe. This is an unencrypted sample. Never use a public ZIP for customer files.
+
+### Pending and required founder actions
+- Approve pilot price, available time, invoice and tax handling, payment method and terms. Listen to the proof and confirm commercial voice rights or supply a cleared replacement before external use.
+- Live protected HQ access, inbox receipt, recipient permissions, settlement and final delivery remain unverified. No real orders or payment tests. Existing automated quotes only support test addresses.
+- **Next step** Approve a no-payment rehearsal using a second founder-controlled mailbox. Follow [order desk](launch-015/ORDERS.md). Verify consent, inbox retrieval, explicit quote and proof acceptance, restricted file download, denial to unrelated identities, matching files, acknowledgement and access revocation. Keep payment marked untested. Record evidence without personal data. Require separate explicit approval for deployment, each external publication and any expenditure.
+
+## Final no-payment rehearsal | Partial | Production HOLD
+- Local isolated suite passed. Consent, unauthorized rejection, authenticated test HQ retrieval of the exact brief and contact, versioned INR 1,499 mock quote, stale rejection and explicit simulated approval passed. Missing payment blocked fulfillment with status APPROVED. Separate synthetic positive fixtures are not real transactions. Production HQ remained locked in tests. No real customer inquiry, quote acceptance or live HQ access verified.
+- Business Drive sign-in and ownership verified. Three silent fictional Ember assets uploaded privately. Drive showed Restricted on all three, then Access updated after sending a viewer-only invitation to the designated founder account with INR 0 due. No narrated content shared. Recipient sign-in, download comparison, anonymous denial and post-revocation checks pending. Revoke after testing. No personal recipient details stored here.
+- Listened to all 15 seconds and decoded 360 frames. Integrated loudness -22.1 LUFS and true peak -5.1 dBFS. Clear voice, final latte pronunciation needs revision. Commercial rights unconfirmed. See [rights review and launch gates](PRODUCTION_APPROVAL.md).
+- Portal fixtures and production build passed. [Master Content Registry](MASTER_CONTENT_REGISTRY.md) indexes 24 files. Portal review 01 passed 14-file allowlist, archive integrity and byte checks. No deployment, public publishing, payment, new expense or verified revenue.
+- Founder action next is second-account sign-in for the restricted download test. Then verify denial and revoke. Resolve live owner intake before requesting exact deployment approval. Do not push main.
+
+## Restricted delivery follow-up | HOLD
+- Both business owner and designated recipient logins verified. Owner showed the named Viewer and Restricted on SO-001 through SO-003. Recipient Shared with me and filename search did not show the files. A usable direct link could not be retrieved from Drive copy controls. No download or byte match established.
+- Removed temporary viewer from exactly those three files. Drive confirmed Access updated. After reload all three remained business-owned without Shared indicators. No temporary grant remains. Direct anonymous and revoked-link denial unverified.
+- Next rehearsal should capture working restricted links before sharing, then verify guest denial, recipient readback against registry and denial after removal. Founder to confirm a new private test window before re-sharing. Live HQ retrieval and narration rights still pending. No deployment, public post, payment, spend or verified revenue.
+
+## Email-first pilot 02 | Awaiting approval
+- Sent SO-EMAIL-01 once from the business inbox to the designated founder inbox. Recipient Gmail showed Inbox and all three Ember attachments. Downloaded the recipient ZIP and compared all three filenames and every byte against the silent originals. Passed. No order, payment, quote acceptance or revenue. Email is not revocable.
+- [Approval and manual workflow](EMAIL_APPROVAL.md) supersede review 01 for this pilot. [Exact 14-file website ZIP](Portal-email-02.zip) and [hashes](Portal-email-02.sha256). Build and portal fixtures passed. Separate release script checked JS syntax, two email links, privacy anchor, six assets, absence of order form and order endpoint, allowlist and ZIP readback. Standard build unchanged. Only the reviewed ZIP is the candidate.
+- No push, deployment, public post, automation change or expense. Narration held for rights. Live mobile/email-client checks pending. Founder to confirm terms, availability, invoice handling and exact site approval before release. Record rollback target before publishing.
+
+## Portal-email-02 | Founder approved | Deployment blocked at preflight
+- Approved SHA-256 ab572ccbc9d9037118b5a95212bca9c1cbfcc6d692c31b4e5ee46613b0993f3f matched the ZIP. Archive integrity and all 14 file hashes passed.
+- Existing Cloudflare CLI account had no matching StambhaOne Pages project. Exact production deployment lookup returned project not found (8000007). Automatic browser review blocked the dashboard because the available identity could expose unrelated private projects. Historical Order 011 deployment cannot establish current rollback.
+- No deployment, push, backend change, posting, financial activity or revenue. No change to account credentials. Approval remains limited to this website ZIP.
+- Founder action needed to authenticate the Cloudflare account that owns stambhaone.pages.dev. Next verify project, production branch, current healthy deployment ID and rollback availability before uploading the same archive. Then verify live email links, samples and legal pages per EMAIL_APPROVAL.md.
+
+### Authentication follow-up | Still blocked
+Automatic review denied opening even the Cloudflare login page because the existing browser identity was unconfirmed after the account mismatch. No account data inspected or changed in this attempt. Founder must open the official login manually and confirm StambhaOne Pages is visible. Production target and rollback remain unverified. No deployment, push, backend change, social activity, spend or revenue. Resume with target and rollback checks using the unchanged approved email release 02.

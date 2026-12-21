@@ -15,6 +15,7 @@ import type {
 import {approveQuote} from './services';
 import { approveDelivery } from './distribution';
 import type { Env } from './env';
+import {approveEditorialReview} from './missions';
 import { checkDraft } from '../../../agents/02_compliance_filter';
 import { buildDealDraft, findDealCandidates } from '../../../agents/04_deal_arbitrage';
 
@@ -307,6 +308,10 @@ export async function decideApproval(
     return {updated,item:await getApprovalById(db,id)};
   }
   if (approve && item.type==='POST') {
+    if (id.startsWith('editorial:')) {
+      const updated = source==='HQ' && await approveEditorialReview(env,item);
+      return {updated,item:await getApprovalById(db,id)};
+    }
     const updated = source==='HQ' && await approveDelivery(env,item);
     return {updated,item:await getApprovalById(db,id)};
   }

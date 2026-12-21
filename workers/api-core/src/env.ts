@@ -3,6 +3,8 @@
 
 export interface Env {
   SCAN_INTERVAL_MINUTES?: string;
+  MISSION_PREP_ENABLED?: string;
+  MISSION_PREP_AUTHORIZATION?: string;
   TEST_SERVICES?: string;
   MOCK_CHANNEL?: string;
   GLOBAL_PAUSE?: string;
@@ -11,6 +13,8 @@ export interface Env {
   PUBLIC_ORIGIN?: string;
   TELEGRAM_OWNER_ID?: string;
   PRIVATE_BOT_ENABLED?: string;
+  PUBLIC_BOT_ENABLED?: string;
+  PUBLIC_BOT_WEBHOOK_SECRET?: string;
   EXECUTION_ENABLED?: string;
   DEALS_ENABLED?: string;
   MERCHANT_ORIGIN?: string;

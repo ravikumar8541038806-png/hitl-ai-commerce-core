@@ -4,6 +4,7 @@ import type { AgentHealth } from '../../../../core/types';
 import { listAgentHealth } from '../db';
 import type { Env } from '../env';
 import { registry } from '../orchestrator';
+import { missionReport, canPrepare } from '../missions';
 import { json } from '../http';
 
 export type OverallStatus = 'GREEN' | 'YELLOW' | 'RED' | 'UNKNOWN';
@@ -52,6 +53,7 @@ export async function handleHealth(env: Env): Promise<Response> {
     generated_at: new Date().toISOString(),
     counts: summary.counts,
     registry: await registry(env),
+    missions: canPrepare(env) ? await missionReport(env) : null,
     expected: { manual:['04_deal_arbitrage'], scheduled:['06_watchdog_radar'] },
     recent_runs:runs.results,
     agents,
